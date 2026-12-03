@@ -288,7 +288,7 @@ export default function Home() {
     ? matches
         .filter((m: any) => m?.isLive || String(m?.status || "").toLowerCase().includes("live"))
         .slice(0, 2)
-        .map((m: any) => `CANLI: ${m.homeTeam || m.home || ""} ${m.homeScore ?? ""} - ${m.awayScore ?? ""} ${m.awayTeam || m.away || ""}`.trim())
+        .map((m: any) => `CANLI: ${m.homeTeam || m.home || ""} ${m.homeScore  ?? ""} - ${m.awayScore  ?? ""} ${m.awayTeam || m.away || ""}`.trim())
     : [];
 
   const newsSnippets = Array.isArray(apiNews)
@@ -1145,8 +1145,8 @@ export default function Home() {
             <section className="space-y-3 rounded-2xl border border-orange-500/30 bg-[#0F131C] p-4 text-white shadow-xl">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600/20 border border-red-500/40 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-red-400">
-                    <span className="h-2 w-2 rounded-full bg-red-500 animate-ping" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/40 bg-red-600/20 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-red-400">
+                    <span className="h-2 w-2 animate-ping rounded-full bg-red-500" />
                     CANLI SOHBET
                   </span>
                   <div>
@@ -1154,13 +1154,13 @@ export default function Home() {
                       Canl? Taraftar Sohbeti
                     </h2>
                     <p className="text-[11px] text-gray-400">
-                      Anl?k ak?? (5 sn otomatik senkron) ? Ma? ?n?, Ma? Sonu ve Genel Sohbet
+                      Anl?k sohbet ak?? ?? Ma ?? n?, Ma? Sonu ve Genel Sohbet
                     </p>
                   </div>
                 </div>
                 <div className="flex gap-1 rounded-xl bg-black/50 p-1 text-xs font-bold">
                   {[
-                    { id: "on", label: "Ma? ?n?" },
+                    { id: "on", label: "Ma ?? n?" },
                     { id: "son", label: "Ma? Sonu" },
                     { id: "genel", label: "Genel Sohbet" },
                   ].map((room) => (
@@ -1186,7 +1186,7 @@ export default function Home() {
                     const cat = String(p?.category || "").toLowerCase();
                     const target = "forum-" + forumRoom;
                     if (cat === target) return true;
-                    if (forumRoom === "on" && (cat.includes("ma? ?n?") || cat.includes("mac onu"))) return true;
+                    if (forumRoom === "on" && (cat.includes("ma ?? n?") || cat.includes("mac onu"))) return true;
                     if (forumRoom === "son" && (cat.includes("ma? sonu") || cat.includes("mac sonu"))) return true;
                     if (forumRoom === "genel" && (cat.includes("genel") || cat === "sohbet")) return true;
                     return false;
@@ -1207,12 +1207,17 @@ export default function Home() {
                             <span className="font-bold text-orange-300">
                               {post?.author_name || "Anonim"}
                             </span>
-                            <span className="rounded bg-white/10 px-1.5 py-0.2 text-[10px] text-gray-300">
+                            <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-gray-300">
                               {post?.author_role || "?ye"}
                             </span>
                           </div>
                           <span className="text-[10px] text-gray-500">
-                            {post?.created_at ? new Date(post.created_at).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : ""}
+                            {post?.created_at
+                              ? new Date(post.created_at).toLocaleTimeString("tr-TR", {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })
+                              : ""}
                           </span>
                         </div>
                         <p className="mt-0.5 break-words text-gray-100">
@@ -1294,6 +1299,107 @@ export default function Home() {
                 >
                   {forumSending ? "..." : "G?nder"}
                 </button>
+              </div>
+            </section>
+          )}
+
+          {(activeNav === "Canl? Skor" || activeNav === "Fikst?r") && (
+            <section className="space-y-4 rounded-2xl border border-white/10 bg-[#12161F] p-4 text-white">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div>
+                  <h2 className="text-base font-black uppercase tracking-wide text-white">
+                    {activeNav === "Canl? Skor" ? "Canl? Skor Merkezi" : "Tam Fikst?r Listesi (?leri Tarihli)"}
+                  </h2>
+                  <p className="text-xs text-gray-400">
+                    {activeNav === "Canl? Skor"
+                      ? "G?n?n ma?lar? ve anl?k skor durumu"
+                      : "Tarihi ileri olsa bile se?ili ligin t?m fikst?r ma?lar?"}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveNav("Canl? Skor")}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                      activeNav === "Canl? Skor"
+                        ? "bg-[#EA5B0C] text-white"
+                        : "bg-white/5 text-gray-300 hover:bg-white/10"
+                    }`}
+                  >
+                    Canl? Skor
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveNav("Fikst?r")}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                      activeNav === "Fikst?r"
+                        ? "bg-[#EA5B0C] text-white"
+                        : "bg-white/5 text-gray-300 hover:bg-white/10"
+                    }`}
+                  >
+                    T?m Fikst?r
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                {(Array.isArray(matches) ? matches : [])
+                  .filter((m: any) => {
+                    if (activeNav === "Fikst?r") return true;
+                    const st = String(m?.fixture?.status?.short || m?.status || "").toUpperCase();
+                    return ["1H", "2H", "HT", "LIVE", "ET", "P", "BT"].includes(st) || activeNav === "Canl? Skor";
+                  })
+                  .map((m: any, idx: number) => {
+                    const homeName = m?.teams?.home?.name || m?.homeTeam || "Ev Sahibi";
+                    const awayName = m?.teams?.away?.name || m?.awayTeam || "Deplasman";
+                    const homeLogo = m?.teams?.home?.logo || m?.homeLogo || "";
+                    const awayLogo = m?.teams?.away?.logo || m?.awayLogo || "";
+                    const scoreText =
+                      m?.goals?.home !== null && m?.goals?.home !== undefined
+                        ? `${m.goals.home} - ${m.goals.away  ?? 0}`
+                        : m?.score || "vs";
+                    const dateRaw = m?.fixture?.date || m?.date || "";
+                    const dateLabel = dateRaw
+                      ? new Date(dateRaw).toLocaleString("tr-TR", {
+                          day: "2-digit",
+                          month: "short",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })
+                      : "Planland?";
+                    const statusLabel = m?.fixture?.status?.short || m?.status || "Program";
+
+                    return (
+                      <div
+                        key={m?.fixture?.id || m?.id || idx}
+                        onClick={() => openMatchDetails(m)}
+                        className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-xs transition hover:border-orange-500/50 hover:bg-white/[0.04]"
+                      >
+                        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 text-right">
+                          <span className="truncate font-bold text-white">{homeName}</span>
+                          {homeLogo ? (
+                            <img src={homeLogo} alt={homeName} className="h-5 w-5 shrink-0 object-contain" />
+                          ) : null}
+                        </div>
+
+                        <div className="flex shrink-0 flex-col items-center px-2">
+                          <span className="rounded-md bg-[#EA5B0C]/20 px-2.5 py-1 font-black text-orange-300">
+                            {scoreText}
+                          </span>
+                          <span className="mt-1 text-[10px] text-gray-400">
+                            {dateLabel} ? {statusLabel}
+                          </span>
+                        </div>
+
+                        <div className="flex min-w-0 flex-1 items-center justify-start gap-2 text-left">
+                          {awayLogo ? (
+                            <img src={awayLogo} alt={awayName} className="h-5 w-5 shrink-0 object-contain" />
+                          ) : null}
+                          <span className="truncate font-bold text-white">{awayName}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
               </div>
             </section>
           )}
