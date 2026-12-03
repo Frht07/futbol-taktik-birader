@@ -289,7 +289,7 @@ export default function Home() {
     ? matches
         .filter((m: any) => m?.isLive || String(m?.status || "").toLowerCase().includes("live"))
         .slice(0, 2)
-        .map((m: any) => `CANLI: ${m.homeTeam || m.home || ""} ${m.homeScore ?? ""} - ${m.awayScore ?? ""} ${m.awayTeam || m.away || ""}`.trim())
+        .map((m: any) => `CANLI: ${m.homeTeam || m.home || ""} ${m.homeScore ? ""} - ${m.awayScore ? ""} ${m.awayTeam || m.away || ""}`.trim())
     : [];
 
   const newsSnippets = Array.isArray(apiNews)
@@ -1381,7 +1381,7 @@ export default function Home() {
                     const awayLogo = m?.teams?.away?.logo || m?.awayLogo || "";
                     const scoreText =
                       m?.goals?.home !== null && m?.goals?.home !== undefined
-                        ? `${m.goals.home} - ${m.goals.away ?? 0}`
+                        ? `${m.goals.home} - ${m.goals.away ? 0}`
                         : m?.score || "vs";
                     const dateRaw = m?.fixture?.date || m?.date || "";
                     const dateLabel = dateRaw
