@@ -58,7 +58,7 @@ const LEAGUE_LOGOS: Record<string, string> = {
   "3": "https://media.api-sports.io/football/leagues/3.png",
 };
 
-function LeagueLogoBadge({ id, name }: { id?: string | number; name?: string }) {
+function LeagueLogoBadge({ id, name }: { id?: string | number; namei: string }) {
   const key = String(id || "");
   const src = LEAGUE_LOGOS[key] || "";
   const label = (name || "L").slice(0, 2).toUpperCase();
