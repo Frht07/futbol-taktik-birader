@@ -46,6 +46,39 @@ import {
   LogOut,
 } from "lucide-react";
 
+const LEAGUE_LOGOS: Record<string, string> = {
+  "203": "https://media.api-sports.io/football/leagues/203.png",
+  "206": "https://media.api-sports.io/football/leagues/206.png",
+  "39": "https://media.api-sports.io/football/leagues/39.png",
+  "140": "https://media.api-sports.io/football/leagues/140.png",
+  "135": "https://media.api-sports.io/football/leagues/135.png",
+  "78": "https://media.api-sports.io/football/leagues/78.png",
+  "61": "https://media.api-sports.io/football/leagues/61.png",
+  "2": "https://media.api-sports.io/football/leagues/2.png",
+  "3": "https://media.api-sports.io/football/leagues/3.png",
+};
+
+function LeagueLogoBadge({ id, name }: { id?: string | number; name?: string }) {
+  const key = String(id || "");
+  const src = LEAGUE_LOGOS[key] || "";
+  const label = (name || "L").slice(0, 2).toUpperCase();
+  return (
+    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-black/50 text-[9px] font-black text-orange-400">
+      {src ? (
+        <img
+          src={src}
+          alt={name || "Lig Logosu"}
+          className="h-full w-full object-contain"
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+          }}
+        />
+      ) : null}
+      <span>{label}</span>
+    </span>
+  );
+}
+
 const LEAGUES = [
   { id: "203", name: "Trendyol Süper Lig", badge: "TR", color: "bg-red-600" },
   { id: "204", name: "Trendyol 1. Lig", badge: "1L", color: "bg-orange-600" },
@@ -569,45 +602,23 @@ export default function Home() {
   }, [activeNav, selectedLeague]);
 
   useEffect(() => {
-    if (activeNav !== "Forum") return;
     let active = true;
+    if (activeNav !== "Forum") return;
     const refreshForum = () => {
       fetch("/api/community?kind=posts", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
-          if (!active || !Array.isArray(d?.posts)) return;
-          setPosts((prev) => {
-            const map = new Map<string, any>();
-            for (const p of prev) map.set(String(p.id), p);
-            for (const raw of d.posts) {
-              const id = String(raw.id);
-              const existing = map.get(id);
-              map.set(id, {
-                ...(existing || {}),
-                id,
-                tab: existing?.tab || "konusmalar",
-                category: raw.category || existing?.category || "Genel",
-                author: raw.author_name || existing?.author || "Anonim",
-                role: raw.author_role || existing?.role || "?ye",
-                time: existing?.time || "Canl?",
-                title: raw.title || existing?.title || "",
-                summary: raw.content || existing?.summary || "",
-                content: raw.content || existing?.content || "",
-                likes: Number(raw.likes_count ?? existing?.likes ?? 0),
-                commentsList: Array.isArray(raw.comments) ? raw.comments : existing?.commentsList || [],
-                isCustom: true,
-              });
-            }
-            return Array.from(map.values());
-          });
+          if (active && d && Array.isArray(d.posts) && typeof setPosts === "function") {
+            setPosts(d.posts);
+          }
         })
         .catch(() => {});
     };
     refreshForum();
-    const timer = setInterval(refreshForum, 6000);
+    const pollTimer = setInterval(refreshForum, 5000);
     return () => {
       active = false;
-      clearInterval(timer);
+      clearInterval(pollTimer);
     };
   }, [activeNav]);
 
@@ -915,23 +926,17 @@ export default function Home() {
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <button onClick={() => setActiveNav("Ana Sayfa")} className="flex items-center gap-3 text-left">
-                <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-black bg-orange-500 shadow-lg">
+              <button onClick={() => setActiveNav("Ana Sayfa")} className="flex items-center gap-3 text-left group">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#EA5B0C] bg-[#141923] shadow-lg transition group-hover:scale-105">
                   <img
-                    src="/logo.png"
-                    alt="FTB"
+                    src="/ftb-logo.jpg"
+                    alt="Futbol Taktik Birader"
                     className="h-full w-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                    }}
                   />
-                  <span className="text-xs font-black text-black">FTB</span>
                 </div>
-                <div className="leading-none">
-                  <span className="block text-base font-black text-white sm:text-xl">FUTBOL TAKTİK</span>
-                  <span className="mt-1 inline-block rounded-sm bg-black px-2 py-0.5 text-[10px] font-extrabold tracking-[0.28em] text-orange-400">
-                    BİRADER
-                  </span>
+                <div className="leading-tight">
+                  <div className="text-sm font-black tracking-wide text-white">FUTBOL TAKT?K B?RADER</div>
+                  <div className="text-[11px] font-medium text-orange-400/90">Taktik &amp; Analiz Platformu</div>
                 </div>
               </button>
             </div>
@@ -1110,18 +1115,50 @@ export default function Home() {
         </aside>
 
         <main className="space-y-4 lg:col-span-7">
+          {/* FTB_LIVE_TICKER_STRIP */}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#10141D]/90 px-4 py-2.5 text-xs text-white">
+            <div className="flex items-center gap-2 font-bold">
+              <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="uppercase tracking-wider text-orange-400">Canl? Skor &amp; Fikst?r</span>
+              <LeagueLogoBadge id={selectedLeague} name={currentLeagueObj?.name} />
+              <span className="text-gray-200">{currentLeagueObj?.name || "Lig"}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveNav("Canl? Skor")}
+                className="rounded-lg bg-white/10 px-2.5 py-1 font-semibold text-white hover:bg-[#EA5B0C]"
+              >
+                G?n?n Canl? Ma?lar?
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveNav("Fikst?r")}
+                className="rounded-lg bg-white/10 px-2.5 py-1 font-semibold text-white hover:bg-[#EA5B0C]"
+              >
+                ?leri D?nem Fikst?r
+              </button>
+            </div>
+          </div>
+
           {activeNav === "Forum" && (
-            <section className="space-y-4 rounded-2xl border border-white/10 bg-[#12161F] p-4 text-white">
+            <section className="space-y-3 rounded-2xl border border-orange-500/30 bg-[#0F131C] p-4 text-white shadow-xl">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-                <div>
-                  <h2 className="text-base font-black uppercase tracking-wide text-white">
-                    Taraftar Forumu & Sohbet Odalar?
-                  </h2>
-                  <p className="text-xs text-gray-400">
-                    Ma? ?n?, Ma? Sonu ve Genel Sohbet ba?l?klar?nda fikirlerini payla?.
-                  </p>
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600/20 border border-red-500/40 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-red-400">
+                    <span className="h-2 w-2 rounded-full bg-red-500 animate-ping" />
+                    CANLI SOHBET
+                  </span>
+                  <div>
+                    <h2 className="text-sm font-black uppercase tracking-wide text-white">
+                      Canl? Taraftar Sohbeti
+                    </h2>
+                    <p className="text-[11px] text-gray-400">
+                      Anl?k ak?? (5 sn otomatik senkron) ? Ma? ?n?, Ma? Sonu ve Genel Sohbet
+                    </p>
+                  </div>
                 </div>
-                <div className="flex gap-1.5 rounded-xl bg-black/40 p-1 text-xs font-bold">
+                <div className="flex gap-1 rounded-xl bg-black/50 p-1 text-xs font-bold">
                   {[
                     { id: "on", label: "Ma? ?n?" },
                     { id: "son", label: "Ma? Sonu" },
@@ -1143,24 +1180,58 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="space-y-2 rounded-xl border border-white/10 bg-black/30 p-3">
-                <textarea
-                  rows={2}
+              <div className="max-h-[420px] space-y-2 overflow-y-auto rounded-xl border border-white/10 bg-[#090C12] p-3">
+                {(Array.isArray(posts) ? posts : [])
+                  .filter((p: any) => {
+                    const cat = String(p?.category || "").toLowerCase();
+                    const target = "forum-" + forumRoom;
+                    if (cat === target) return true;
+                    if (forumRoom === "on" && (cat.includes("ma? ?n?") || cat.includes("mac onu"))) return true;
+                    if (forumRoom === "son" && (cat.includes("ma? sonu") || cat.includes("mac sonu"))) return true;
+                    if (forumRoom === "genel" && (cat.includes("genel") || cat === "sohbet")) return true;
+                    return false;
+                  })
+                  .slice()
+                  .reverse()
+                  .map((post: any, idx: number) => (
+                    <div
+                      key={post?.id || idx}
+                      className="flex items-start gap-2.5 rounded-lg border border-white/5 bg-white/[0.03] px-3 py-2 text-xs hover:border-white/10"
+                    >
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EA5B0C]/20 text-[11px] font-black text-orange-400">
+                        {String(post?.author_name || "T").slice(0, 1).toUpperCase()}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-bold text-orange-300">
+                              {post?.author_name || "Anonim"}
+                            </span>
+                            <span className="rounded bg-white/10 px-1.5 py-0.2 text-[10px] text-gray-300">
+                              {post?.author_role || "?ye"}
+                            </span>
+                          </div>
+                          <span className="text-[10px] text-gray-500">
+                            {post?.created_at ? new Date(post.created_at).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : ""}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 break-words text-gray-100">
+                          {post?.content || post?.title}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+
+              <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/40 p-2">
+                <input
+                  type="text"
                   value={forumInput}
                   onChange={(e) => setForumInput(e.target.value)}
-                  placeholder="Bu odaya mesaj?n? veya analizini yaz..."
-                  className="w-full resize-none rounded-lg border border-white/10 bg-[#0D1017] p-2.5 text-xs text-white placeholder-gray-500 focus:border-[#EA5B0C] focus:outline-none"
-                />
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-gray-400">
-                    Aktif Oda: <strong className="text-white">{forumRoom === "on" ? "Ma? ?n?" : forumRoom === "son" ? "Ma? Sonu" : "Genel Sohbet"}</strong>
-                  </span>
-                  <button
-                    type="button"
-                    disabled={forumSending || !forumInput.trim()}
-                    onClick={async () => {
+                  onKeyDown={async (e) => {
+                    if (e.key === "Enter" && !e.shiftKey && forumInput.trim() && !forumSending) {
+                      e.preventDefault();
                       const text = forumInput.trim();
-                      if (!text) return;
                       setForumSending(true);
                       try {
                         const res = await fetch("/api/community", {
@@ -1184,46 +1255,45 @@ export default function Home() {
                       } finally {
                         setForumSending(false);
                       }
-                    }}
-                    className="rounded-lg bg-[#EA5B0C] px-4 py-1.5 text-xs font-bold text-white transition hover:bg-[#ff6a1a] disabled:opacity-50"
-                  >
-                    {forumSending ? "G?nderiliyor..." : "Mesaj G?nder"}
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-2.5">
-                {(Array.isArray(posts) ? posts : [])
-                  .filter((p: any) => {
-                    const cat = String(p?.category || "").toLowerCase();
-                    const target = "forum-" + forumRoom;
-                    if (cat === target) return true;
-                    if (forumRoom === "on" && (cat.includes("ma? ?n?") || cat.includes("mac onu"))) return true;
-                    if (forumRoom === "son" && (cat.includes("ma? sonu") || cat.includes("mac sonu"))) return true;
-                    if (forumRoom === "genel" && (cat.includes("genel") || cat === "sohbet")) return true;
-                    return false;
-                  })
-                  .map((post: any, idx: number) => (
-                    <div
-                      key={post?.id || idx}
-                      className="rounded-xl border border-white/10 bg-black/25 p-3 text-xs"
-                    >
-                      <div className="flex items-center justify-between gap-2 text-[11px] text-gray-400">
-                        <span className="font-bold text-white">
-                          {post?.author_name || "Anonim"}{" "}
-                          <span className="ml-1 rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-gray-300">
-                            {post?.author_role || "?ye"}
-                          </span>
-                        </span>
-                        <span>
-                          {post?.created_at ? new Date(post.created_at).toLocaleString("tr-TR") : ""}
-                        </span>
-                      </div>
-                      <p className="mt-1.5 whitespace-pre-wrap text-gray-200">
-                        {post?.content || post?.title}
-                      </p>
-                    </div>
-                  ))}
+                    }
+                  }}
+                  placeholder="Canl? sohbete mesaj yaz (Enter ile g?nder)..."
+                  className="flex-1 rounded-lg border border-white/10 bg-[#0D1017] px-3 py-2 text-xs text-white placeholder-gray-500 focus:border-[#EA5B0C] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  disabled={forumSending || !forumInput.trim()}
+                  onClick={async () => {
+                    const text = forumInput.trim();
+                    if (!text) return;
+                    setForumSending(true);
+                    try {
+                      const res = await fetch("/api/community", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          entity: "post",
+                          user_id: currentUser?.id || null,
+                          author_name: currentUser?.fullName || currentUser?.username || "Taraftar",
+                          author_role: currentUser?.role || "?ye",
+                          category: "forum-" + forumRoom,
+                          title: text.slice(0, 60),
+                          content: text,
+                        }),
+                      });
+                      const data = await res.json();
+                      if (res.ok && data?.post) {
+                        setPosts((prev: any[]) => [data.post, ...(Array.isArray(prev) ? prev : [])]);
+                        setForumInput("");
+                      }
+                    } finally {
+                      setForumSending(false);
+                    }
+                  }}
+                  className="rounded-lg bg-[#EA5B0C] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#ff6a1a] disabled:opacity-50"
+                >
+                  {forumSending ? "..." : "G?nder"}
+                </button>
               </div>
             </section>
           )}
