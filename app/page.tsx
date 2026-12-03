@@ -1,5 +1,6 @@
 "use client";
 
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import React, { useState, useEffect } from "react";
 import TaktikTahtasi, { PitchMiniPreview, TacticBoardData } from "./TaktikTahtasi";
 import {
@@ -153,6 +154,10 @@ export default function Home() {
   const [activeNav, setActiveNav] = useState("Ana Sayfa");
   const [selectedLeague, setSelectedLeague] = useState("203");
   const [activeTab, setActiveTab] = useState("konusmalar");
+  const [forumRoom, setForumRoom] = useState<"on" | "son" | "genel">("on");
+  const [forumInput, setForumInput] = useState("");
+  const [forumSending, setForumSending] = useState(false);
+
   const [selectedMatch, setSelectedMatch] = useState<any>(null);
   const [matchDetail, setMatchDetail] = useState<any>(null);
   const [matchDetailLoading, setMatchDetailLoading] = useState(false);
@@ -218,6 +223,268 @@ export default function Home() {
     } catch {}
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    fetch("/api/community?kind=tactics", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!active || !Array.isArray(d?.tactics) || d.tactics.length === 0) return;
+        const dbPosts = d.tactics.map((t: any) => ({
+          id: "db-tactic-" + String(t.id),
+          tab: "analizler",
+          author: t.author_name || "Anonim",
+          role: "?ye",
+          time: "Veritaban?",
+          badge: "Taktik Tahtas?",
+          title: t.name || "Kaydedilen Taktik",
+          summary: t.notes || (t.formation ? "Dizili?: " + t.formation : "Sahada haz?rlanan taktik plan?."),
+          image: "",
+          tacticBoard: t.board_state && typeof t.board_state === "object" ? t.board_state : undefined,
+          likes: 1,
+          liked: false,
+          isCustom: true,
+        }));
+        setPosts((prev) => {
+          const existingIds = new Set(prev.map((p: any) => String(p.id)));
+          const fresh = dbPosts.filter((p: any) => !existingIds.has(String(p.id)));
+          return fresh.length > 0 ? [...fresh, ...prev] : prev;
+        });
+      })
+      .catch(() => {});
+    const liveMatchSnippets = Array.isArray(matches)
+    ? matches
+        .filter((m: any) => m?.isLive || String(m?.status || "").toLowerCase().includes("live"))
+        .slice(0, 2)
+        .map((m: any) => `CANLI: ${m.homeTeam || m.home || ""} ${m.homeScore ?? ""} - ${m.awayScore ?? ""} ${m.awayTeam || m.away || ""}`.trim())
+    : [];
+
+  const newsSnippets = Array.isArray(apiNews)
+    ? apiNews
+        .map((n: any) => String(n?.title || "").trim())
+        .filter(Boolean)
+        .slice(0, 4)
+    : [];
+
+  const tickerCombinedText = [tickerText, ...liveMatchSnippets, ...newsSnippets]
+    .filter(Boolean)
+    .join("  ?  ");
+
+  return () => {
+      active = false;
+    };
+  }, []);
+
+
+  useEffect(() => {
+    let active = true;
+    const mapRole = (r: string) =>
+      r === "admin" ? "Kurucu" : r === "moderator" ? "Moderat?r" : r === "editor" ? "Edit?r" : "?ye";
+    const toDbRole = (r: string) =>
+      r === "Kurucu" ? "admin" : r === "Moderat?r" ? "moderator" : r === "Edit?r" ? "editor" : "user";
+
+    const syncUsersAndSession = async () => {
+      try {
+        await fetch("/api/auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "seed_users",
+            users: INITIAL_TEAM_USERS.map((u) => ({
+              username: u.username,
+              email: u.email,
+              password: u.password,
+              role: toDbRole(u.role),
+            })),
+          }),
+        });
+
+        let token = "";
+        try {
+          token = localStorage.getItem("ftb_session_token") || "";
+        } catch {}
+
+        const res = await fetch(`/api/auth${token ? `?token=${encodeURIComponent(token)}` : ""}`, {
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active) return;
+
+        if (Array.isArray(data?.users) && data.users.length > 0) {
+          setUsers((prev) => {
+            const merged = [...prev];
+            for (const dbU of data.users) {
+              const idx = merged.findIndex(
+                (m) => m.username.toLowerCase() === String(dbU.username || "").toLowerCase()
+              );
+              if (idx === -1) {
+                merged.push({
+                  id: String(dbU.id),
+                  fullName: String(dbU.username),
+                  username: String(dbU.username),
+                  email: String(dbU.email || ""),
+                  password: "",
+                  role: mapRole(String(dbU.role || "user")) as any,
+                });
+              }
+            }
+            return merged;
+          });
+        }
+
+        if (data?.sessionUser) {
+          setCurrentUser((prev) => {
+            if (prev && prev.username.toLowerCase() === String(data.sessionUser.username).toLowerCase()) {
+              return prev;
+            }
+            return {
+              id: String(data.sessionUser.id),
+              fullName: String(data.sessionUser.username),
+              username: String(data.sessionUser.username),
+              email: String(data.sessionUser.email || ""),
+              password: "",
+              role: mapRole(String(data.sessionUser.role || "user")) as any,
+            };
+          });
+        }
+      } catch {}
+    };
+
+    syncUsersAndSession();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/community?kind=posts", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!active || !Array.isArray(d?.posts) || d.posts.length === 0) return;
+        const mapped = d.posts.map((p: any) => ({
+          id: String(p.id),
+          author: p.author_name || "Anonim",
+          role: p.author_role || "?ye",
+          category: p.category || "Genel",
+          title: p.title || "",
+          content: p.content || "",
+          formation: p.formation || undefined,
+          tags: Array.isArray(p.tags) ? p.tags : [],
+          likes: Number(p.likes_count || 0),
+          comments: Array.isArray(p.comments) ? p.comments : [],
+          createdAt: p.created_at || new Date().toISOString(),
+        }));
+        setPosts(mapped);
+        try {
+          localStorage.setItem("ftb_posts_v4", JSON.stringify(mapped));
+        } catch {}
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+
+  useEffect(() => {
+    let visitorId = "";
+    let sessionId = "";
+    try {
+      visitorId = localStorage.getItem("ftb_visitor_id") || "";
+      if (!visitorId) {
+        visitorId = "v_" + Math.random().toString(36).slice(2, 12) + "_" + Date.now().toString(36);
+        localStorage.setItem("ftb_visitor_id", visitorId);
+      }
+      sessionId = sessionStorage.getItem("ftb_session_id") || "";
+      if (!sessionId) {
+        sessionId = "s_" + Math.random().toString(36).slice(2, 12);
+        sessionStorage.setItem("ftb_session_id", sessionId);
+      }
+    } catch {}
+
+    const sendTraffic = (eventType: string) => {
+      fetch("/api/traffic", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          visitor_id: visitorId,
+          session_id: sessionId,
+          user_id: currentUser?.id || null,
+          username: currentUser?.username || null,
+          event_type: eventType,
+          page_path: "/" + encodeURIComponent(activeNav || "Ana Sayfa"),
+          referrer: typeof document !== "undefined" ? document.referrer || null : null,
+        }),
+      }).catch(() => {});
+    };
+
+    sendTraffic("pageview");
+    const heartbeat = setInterval(() => sendTraffic("heartbeat"), 60000);
+    return () => clearInterval(heartbeat);
+  }, [activeNav, currentUser?.id, currentUser?.username]);
+
+
+  useEffect(() => {
+    let active = true;
+    let saveTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const loadLiveTicker = async () => {
+      try {
+        const res = await fetch("/api/live-ticker", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (active && typeof data?.live_ticker_text === "string" && data.live_ticker_text.trim()) {
+          setTickerText(data.live_ticker_text);
+          try {
+            localStorage.setItem("ftb_ticker", data.live_ticker_text);
+          } catch {}
+        }
+      } catch {}
+    };
+
+    loadLiveTicker();
+
+    const intervalId = setInterval(loadLiveTicker, 10000);
+
+    const supabase = getSupabaseBrowserClient();
+    let channel: any = null;
+    if (supabase) {
+      channel = supabase
+        .channel("site-settings-ticker-live")
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "site_settings",
+            filter: "id=eq.1",
+          },
+          (payload: any) => {
+            const nextText = payload?.new?.live_ticker_text;
+            if (active && typeof nextText === "string" && nextText.trim()) {
+              setTickerText(nextText);
+              try {
+                localStorage.setItem("ftb_ticker", nextText);
+              } catch {}
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    return () => {
+      active = false;
+      if (saveTimer) clearTimeout(saveTimer);
+      clearInterval(intervalId);
+      if (supabase && channel) {
+        supabase.removeChannel(channel);
+      }
+    };
+  }, []);
+
+
   const canPublishContent =
     currentUser &&
     (currentUser.role === "Kurucu" ||
@@ -240,7 +507,16 @@ export default function Home() {
     setComposerOpen(false);
     if (activeNav === "Admin Paneli") setActiveNav("Ana Sayfa");
     try {
+      const tok = localStorage.getItem("ftb_session_token");
+      if (tok) {
+        fetch("/api/auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "logout", token: tok }),
+        }).catch(() => {});
+      }
       localStorage.removeItem("ftb_session_user");
+      localStorage.removeItem("ftb_session_token");
     } catch {}
   };
 
@@ -292,6 +568,50 @@ export default function Home() {
     }
   }, [activeNav, selectedLeague]);
 
+  useEffect(() => {
+    if (activeNav !== "Forum") return;
+    let active = true;
+    const refreshForum = () => {
+      fetch("/api/community?kind=posts", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!active || !Array.isArray(d?.posts)) return;
+          setPosts((prev) => {
+            const map = new Map<string, any>();
+            for (const p of prev) map.set(String(p.id), p);
+            for (const raw of d.posts) {
+              const id = String(raw.id);
+              const existing = map.get(id);
+              map.set(id, {
+                ...(existing || {}),
+                id,
+                tab: existing?.tab || "konusmalar",
+                category: raw.category || existing?.category || "Genel",
+                author: raw.author_name || existing?.author || "Anonim",
+                role: raw.author_role || existing?.role || "?ye",
+                time: existing?.time || "Canl?",
+                title: raw.title || existing?.title || "",
+                summary: raw.content || existing?.summary || "",
+                content: raw.content || existing?.content || "",
+                likes: Number(raw.likes_count ?? existing?.likes ?? 0),
+                commentsList: Array.isArray(raw.comments) ? raw.comments : existing?.commentsList || [],
+                isCustom: true,
+              });
+            }
+            return Array.from(map.values());
+          });
+        })
+        .catch(() => {});
+    };
+    refreshForum();
+    const timer = setInterval(refreshForum, 6000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [activeNav]);
+
+
   const openMatchDetails = async (matchObj: any) => {
     setSelectedMatch(matchObj);
     setMatchModalTab("ozet");
@@ -313,6 +633,28 @@ export default function Home() {
     try {
       localStorage.setItem("ftb_posts_v4", JSON.stringify(updated));
     } catch {}
+  
+    if (Array.isArray(updated) && updated.length > 0) {
+      const latest = updated[0];
+      fetch("/api/community", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          entity: "post",
+          id: latest.id,
+          user_id: currentUser?.id || null,
+          author_name: latest.author || currentUser?.username || "Anonim",
+          author_role: latest.role || currentUser?.role || "?ye",
+          category: latest.category || "Genel",
+          title: latest.title || "",
+          content: latest.content || "",
+          formation: latest.formation || null,
+          tags: Array.isArray(latest.tags) ? latest.tags : [],
+          likes_count: Number(latest.likes || 0),
+          comments: Array.isArray(latest.comments) ? latest.comments : [],
+        }),
+      }).catch(() => {});
+    }
   };
 
   const handleImageFile = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -357,6 +699,20 @@ export default function Home() {
       setAuthModalOpen(true);
       return;
     }
+    fetch("/api/community", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        entity: "tactic",
+        user_id: currentUser.id,
+        author_name: currentUser.fullName || currentUser.username,
+        name: title.trim(),
+        formation: (board as any)?.formation || "4-3-3",
+        notes: summary.trim(),
+        board_state: board,
+        is_public: true,
+      }),
+    }).catch(() => {});
     const created = {
       id: `tactic-${Date.now()}`,
       tab: "analizler",
@@ -423,6 +779,27 @@ export default function Home() {
         ? { ...p, commentsList: (p.commentsList || []).filter((c: any) => c.id !== commentId) }
         : p
     );
+    const targetPost = updated.find((p) => p.id === postId);
+    if (targetPost) {
+      fetch("/api/community", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          entity: "post",
+          id: targetPost.id,
+          user_id: currentUser?.id || null,
+          author_name: targetPost.author || "Anonim",
+          author_role: targetPost.role || "?ye",
+          category: targetPost.category || targetPost.tab || "Genel",
+          title: targetPost.title || "",
+          content: targetPost.content || targetPost.summary || "",
+          formation: targetPost.formation || null,
+          tags: Array.isArray(targetPost.tags) ? targetPost.tags : [],
+          likes_count: Number(targetPost.likes || 0),
+          comments: Array.isArray(targetPost.commentsList) ? targetPost.commentsList : [],
+        }),
+      }).catch(() => {});
+    }
     savePosts(updated);
   };
 
@@ -444,7 +821,14 @@ export default function Home() {
   };
 
   const handleDeletePost = (postId: string) => {
-    savePosts(posts.filter((p) => p.id !== postId));
+    const nextPosts = posts.filter((p) => p.id !== postId);
+    setPosts(nextPosts);
+    try {
+      localStorage.setItem("ftb_posts_v4", JSON.stringify(nextPosts));
+    } catch {}
+    fetch(`/api/community?entity=post&id=${encodeURIComponent(postId)}`, {
+      method: "DELETE",
+    }).catch(() => {});
   };
 
   const fetchFootballData = async (leagueId: string) => {
@@ -484,6 +868,7 @@ export default function Home() {
     { name: "Takımlar", icon: Shield },
     { name: "Oyuncular", icon: Users },
     { name: "Haberler", icon: Newspaper },
+    { name: "Forum", icon: MessageSquare },
   ];
 
   const topScoringTeams = [...standings]
@@ -510,7 +895,7 @@ export default function Home() {
               <span className="shrink-0 rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-black uppercase text-white">
                 CANLI AKIŞ
               </span>
-              <p className="truncate text-gray-300">{tickerText}</p>
+              <p className="truncate text-gray-300">{[tickerText, ...(Array.isArray(apiNews) ? apiNews.map((n: any) => n?.title).filter(Boolean).slice(0, 4) : [])].filter(Boolean).join("  ?  ")}</p>
             </div>
             <div className="hidden shrink-0 items-center gap-4 md:flex">
               <span className="font-semibold text-orange-400">
@@ -739,6 +1124,21 @@ export default function Home() {
                 try {
                   localStorage.setItem("ftb_ticker", val);
                 } catch {}
+                if ((window as any).__ftbTickerSaveTimer) {
+                  clearTimeout((window as any).__ftbTickerSaveTimer);
+                }
+                (window as any).__ftbTickerSaveTimer = setTimeout(() => {
+                  fetch("/api/live-ticker", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      live_ticker_text: val,
+                      ticker_active: true,
+                      ticker_badge: "CANLI",
+                      updated_by: currentUser?.username || "Admin",
+                    }),
+                  }).catch(() => {});
+                }, 400);
               }}
               heroTitle={heroTitle}
               onUpdateHeroTitle={(val) => {

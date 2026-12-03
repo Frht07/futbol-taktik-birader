@@ -392,6 +392,32 @@ export function AdminPanel({
   heroTitle: string;
   onUpdateHeroTitle: (val: string) => void;
 }) {
+  const [trafficStats, setTrafficStats] = useState<{
+    activeVisitors: number;
+    totalEvents: number;
+    topPaths: { path: string; count: number }[];
+  }>({ activeVisitors: 0, totalEvents: 0, topPaths: [] });
+
+  React.useEffect(() => {
+    let active = true;
+    const load = () => {
+      fetch("/api/traffic", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!active || !d) return;
+          setTrafficStats({
+            activeVisitors: Number(d.activeVisitors ?? d.activeCount ?? 0),
+            totalEvents: Number(d.totalEvents ?? d.eventCount ?? 0),
+            topPaths: Array.isArray(d.topPaths) ? d.topPaths.slice(0, 4) : [],
+          });
+        })
+        .catch(() => {});
+    };
+    load();
+    const id = setInterval(load, 15000);
+    return () => { active = false; clearInterval(id); };
+  }, []);
+
   const [adminTab, setAdminTab] = useState<"uyeler" | "icerik" | "yorumlar" | "site">("uyeler");
   const [newPassUserId, setNewPassUserId] = useState<string | null>(null);
   const [newPassValue, setNewPassValue] = useState("");
@@ -456,6 +482,25 @@ export function AdminPanel({
 
   return (
     <section className="space-y-4 rounded-xl border border-orange-500/40 bg-[#161618] p-5 shadow-2xl">
+      <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3.5 text-xs text-gray-200">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-black uppercase tracking-wider text-emerald-400">Canl? Trafik ?zeti</span>
+          <div className="flex items-center gap-3 font-bold">
+            <span>Aktif Ki?i: <strong className="text-white">{trafficStats.activeVisitors}</strong></span>
+            <span>Toplam Hareket: <strong className="text-white">{trafficStats.totalEvents}</strong></span>
+          </div>
+        </div>
+        {trafficStats.topPaths.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {trafficStats.topPaths.map((tp, idx) => (
+              <span key={idx} className="rounded-md border border-white/10 bg-black/30 px-2 py-0.5 text-[11px] text-gray-300">
+                {tp.path} ({tp.count})
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
         <div>
           <div className="flex items-center gap-2">

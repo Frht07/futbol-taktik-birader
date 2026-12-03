@@ -342,6 +342,40 @@ export default function TaktikTahtasi({
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [draggingId, setDraggingId] = useState<number | null>(null);
   const [analysisTitle, setAnalysisTitle] = useState("");
+  const [savedTacticsList, setSavedTacticsList] = useState<any[]>([]);
+  const [selectedSavedId, setSelectedSavedId] = useState<string>("");
+
+  React.useEffect(() => {
+    let active = true;
+    fetch("/api/community?kind=tactics", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!active || !Array.isArray(d?.tactics)) return;
+        setSavedTacticsList(d.tactics);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleLoadSavedTactic = (tacticId: string) => {
+    setSelectedSavedId(tacticId);
+    const found = savedTacticsList.find((t) => String(t.id) === tacticId);
+    const b = found?.board_state;
+    if (!b || typeof b !== "object") return;
+    if (b.formation && FORMATIONS[b.formation]) setFormation(b.formation);
+    if (b.phase === "toplu" || b.phase === "topsuz") setPhase(b.phase);
+    if (b.teamColor) setTeamColor(b.teamColor);
+    if (Array.isArray(b.inPossessionPlayers) && b.inPossessionPlayers.length > 0) {
+      setInPlayers(b.inPossessionPlayers);
+    }
+    if (Array.isArray(b.outPossessionPlayers) && b.outPossessionPlayers.length > 0) {
+      setOutPlayers(b.outPossessionPlayers);
+    }
+    if (found?.name) setAnalysisTitle(String(found.name));
+  };
+
   const [analysisNotes, setAnalysisNotes] = useState("");
   const pitchRef = useRef<HTMLDivElement | null>(null);
 
@@ -428,6 +462,20 @@ export default function TaktikTahtasi({
               </option>
             ))}
           </select>
+          {savedTacticsList.length > 0 && (
+            <select
+              value={selectedSavedId}
+              onChange={(e) => handleLoadSavedTactic(e.target.value)}
+              className="rounded-lg border border-emerald-500/40 bg-[#18181B] px-2.5 py-1.5 text-xs font-bold text-emerald-300"
+            >
+              <option value="">Kay?tl? Taktik Y?kle ({savedTacticsList.length})</option>
+              {savedTacticsList.map((t) => (
+                <option key={String(t.id)} value={String(t.id)}>
+                  {t.name} ({t.formation || "4-2-3-1"})
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         <div>
