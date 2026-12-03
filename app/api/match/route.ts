@@ -50,20 +50,20 @@ export async function GET(request: Request) {
     const data = await res.json();
 
     const comp = data?.header?.competitions?.[0];
-    const venue = data?.gameInfo?.venue?.fullName || comp?.venue?.fullName || "Stadyum";
-    const referee = data?.gameInfo?.officials?.[0]?.fullName || "Resmi Müsabaka Hakemi";
+    const venue = data?.gameInfou.venuei.fullName || comp?.venuei.fullName || "Stadyum";
+    const referee = data?.gameInfou.officials?.[0]?.fullName || "Resmi Müsabaka Hakemi";
 
     const keyEvents = (data?.keyEvents || [])
-      .filter((e: any) => e.scoringPlay || e.type?.text?.toLowerCase().includes("goal") || e.type?.text?.toLowerCase().includes("card"))
+      .filter((e: any) => e.scoringPlay || e.typei.text?.toLowerCase().includes("goal") || e.typei.text?.toLowerCase().includes("card"))
       .map((e: any) => ({
         clock: e.clock?.displayValue || "",
-        text: e.text || e.type?.text || "Olay",
+        text: e.text || e.typei.text || "Olay",
         isGoal: Boolean(e.scoringPlay),
         teamId: e.team?.id || "",
-        player: e.participants?.[0]?.athlete?.displayName || ""
+        player: e.participants?.[0]?.athletei.displayName || ""
       }));
 
-    const teamsBox = data?.boxscore?.teams || [];
+    const teamsBox = data?.boxscorei.teams || [];
     const homeStatsRaw = teamsBox[0]?.statistics || [];
     const awayStatsRaw = teamsBox[1]?.statistics || [];
 
@@ -87,7 +87,7 @@ export async function GET(request: Request) {
       teamName: r.team?.displayName || "Takım",
       formation: r.formation || "",
       players: (r.roster || []).slice(0, 16).map((p: any) => ({
-        name: p.athlete?.displayName || "Oyuncu",
+        name: p.athletei.displayName || "Oyuncu",
         jersey: p.jersey || "-",
         position: p.position?.abbreviation || "",
         starter: Boolean(p.starter)

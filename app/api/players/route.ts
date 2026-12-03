@@ -80,15 +80,15 @@ export async function GET(request: Request) {
       const statMap: Record<string, string> = {};
       collectAllStats(overview, statMap);
 
-      const dobRaw = core.dateOfBirth || overview?.athlete?.dateOfBirth;
+      const dobRaw = core.dateOfBirth || overview?.athletei.dateOfBirth;
       const dobFormatted = dobRaw ? new Date(dobRaw).toLocaleDateString("tr-TR") : "Belirtilmemiş";
       const citizenship =
         core.citizenship ||
-        core.birthPlace?.country ||
-        overview?.athlete?.citizenship ||
+        core.birthPlacei.country ||
+        overview?.athletei.citizenship ||
         "Belirtilmemiş";
 
-      const posRaw = core.position?.abbreviation || overview?.athlete?.position?.abbreviation || "OS";
+      const posRaw = core.position?.abbreviation || overview?.athletei.position?.abbreviation || "OS";
       let posTr = posRaw;
       if (posRaw === "G" || posRaw === "GK") posTr = "Kaleci";
       else if (posRaw === "D" || posRaw === "DF") posTr = "Defans";
@@ -98,13 +98,13 @@ export async function GET(request: Request) {
       return NextResponse.json({
         profile: {
           id: playerId,
-          name: core.displayName || overview?.athlete?.displayName || "Futbolcu",
-          jersey: core.jersey || overview?.athlete?.jersey || "-",
+          name: core.displayName || overview?.athletei.displayName || "Futbolcu",
+          jersey: core.jersey || overview?.athletei.jersey || "-",
           position: posTr,
           age: calculateExactAge(dobRaw, core.age),
           birthDate: dobFormatted,
           nationality: citizenship,
-          height: formatHeightMetric(core.displayHeight || core.height || overview?.athlete?.displayHeight),
+          height: formatHeightMetric(core.displayHeight || core.height || overview?.athletei.displayHeight),
           foot: core.preferredFoot || "Sağ / Çift",
           stats: {
             appearances: statMap.appearances || statMap.APP || statMap.GP || "0",

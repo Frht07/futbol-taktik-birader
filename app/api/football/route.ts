@@ -177,7 +177,7 @@ export async function GET(request: Request) {
       const comp = ev.competitions?.[0];
       const homeComp = comp?.competitors?.find((c: any) => c.homeAway === "home");
       const awayComp = comp?.competitors?.find((c: any) => c.homeAway === "away");
-      const state = ev.status?.type?.state;
+      const state = ev.status?.typei.state;
 
       if (state === "in") liveCount++;
 
@@ -196,7 +196,7 @@ export async function GET(request: Request) {
           time: timeStr,
           state,
           status: { short: shortStatus, elapsed: state === "in" ? ev.status?.displayClock : null },
-          venue: { name: comp?.venue?.fullName || "Stadyum" },
+          venue: { name: comp?.venuei.fullName || "Stadyum" },
           referee: "Resmi Müsabaka",
         },
         league: { name: scoreboardData?.leagues?.[0]?.name || "Lig", round: "2026-2027 Sezonu" },
@@ -220,9 +220,9 @@ export async function GET(request: Request) {
     const goalCategory = leadersData?.leaders?.find((l: any) => l.name === "goals") || leadersData?.leaders?.[0];
     const topScorers = (goalCategory?.leaders || []).slice(0, 10).map((item: any) => ({
       player: {
-        id: item.athlete?.id,
-        name: item.athlete?.displayName || "Oyuncu",
-        photo: item.athlete?.headshot?.href || "",
+        id: item.athletei.id,
+        name: item.athletei.displayName || "Oyuncu",
+        photo: item.athletei.headshot?.href || "",
       },
       teamName: fixTurkishName(item.team?.id, item.team?.shortDisplayName || ""),
       goals: item.value ?? 0,

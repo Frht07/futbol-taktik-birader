@@ -630,7 +630,7 @@ export default function Home() {
     setMatchDetail(null);
     setMatchDetailLoading(true);
     try {
-      const res = await fetch(`/api/match?eventId=${matchObj.fixture?.id}&league=${selectedLeague}`);
+      const res = await fetch(`/api/match?eventId=${matchObj.fixturei.id}&league=${selectedLeague}`);
       const data = await res.json();
       setMatchDetail(data);
     } catch {
@@ -936,7 +936,7 @@ export default function Home() {
                   />
                 </div>
                 <div className="leading-tight">
-                  <div className="text-sm font-black tracking-wide text-white">FUTBOL TAKT\u0130K B\u0130RADER</div>
+                  <div className="text-sm font-black tracking-wide text-white">FUTBOL TAKT?K B?RADER</div>
                   <div className="text-[11px] font-medium text-orange-400/90">Taktik &amp; Analiz Platformu</div>
                 </div>
               </button>
@@ -1127,17 +1127,17 @@ export default function Home() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setActiveNav("Canl\u0131 Skor")}
+                onClick={() => setActiveNav("Canl? Skor")}
                 className="rounded-lg bg-white/10 px-2.5 py-1 font-semibold text-white hover:bg-[#EA5B0C]"
               >
-                G\u00fcn\u00fcn Canl\u0131 Ma\u00e7lar\u0131
+                G?n?n Canl? Ma?lar?
               </button>
               <button
                 type="button"
-                onClick={() => setActiveNav("Fikst\u00fcr")}
+                onClick={() => setActiveNav("Fikst?r")}
                 className="rounded-lg bg-white/10 px-2.5 py-1 font-semibold text-white hover:bg-[#EA5B0C]"
               >
-                \u0130leri D\u00f6nem Fikst\u00fcr
+                ?leri D?nem Fikst?r
               </button>
             </div>
           </div>
@@ -1152,18 +1152,18 @@ export default function Home() {
                   </span>
                   <div>
                     <h2 className="text-base font-black tracking-wide text-white">
-                      {"Canl\u0131 Taraftar Sohbeti"}
+                      {"Canl? Taraftar Sohbeti"}
                     </h2>
                     <p className="text-xs text-slate-400">
-                      {"Anl\u0131k sohbet ak\u0131\u015f\u0131 \u2022 Ma\u00e7 \u00d6n\u00fc, Ma\u00e7 Sonu ve Genel Sohbet"}
+                      {"Anl?k sohbet ak??? ? Ma? ?n?, Ma? Sonu ve Genel Sohbet"}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1 rounded-2xl border border-white/10 bg-black/50 p-1 text-xs font-bold">
                   {[
-                    { id: "on", label: "Ma\u00e7 \u00d6n\u00fc" },
-                    { id: "son", label: "Ma\u00e7 Sonu" },
+                    { id: "on", label: "Ma? ?n?" },
+                    { id: "son", label: "Ma? Sonu" },
                     { id: "genel", label: "Genel Sohbet" },
                   ].map((room) => (
                     <button
@@ -1189,7 +1189,7 @@ export default function Home() {
                       const cat = String(item?.category || "").toLowerCase().trim();
                       const target = "forum-" + forumRoom;
                       if (cat === target) return true;
-                      if (forumRoom === "on" && (cat.includes("\u00f6n") || cat.includes("on"))) return true;
+                      if (forumRoom === "on" && (cat.includes("?n") || cat.includes("on"))) return true;
                       if (forumRoom === "son" && cat.includes("son")) return true;
                       if (forumRoom === "genel" && (cat.includes("genel") || cat === "sohbet" || cat === "")) return true;
                       return false;
@@ -1200,7 +1200,7 @@ export default function Home() {
                   if (roomPosts.length === 0) {
                     return (
                       <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] py-10 text-center text-xs text-slate-400">
-                        {"Bu odada hen\u00fcz mesaj yok. \u0130lk mesaj\u0131 yazarak canl\u0131 sohbeti ba\u015flat!"}
+                        {"Bu odada hen?z mesaj yok. ?lk mesaj? yazarak canl? sohbeti ba?lat!"}
                       </div>
                     );
                   }
@@ -1220,7 +1220,7 @@ export default function Home() {
                               {post?.author_name || "Anonim"}
                             </span>
                             <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
-                              {post?.author_role || "\u00dcye"}
+                              {post?.author_role || "?ye"}
                             </span>
                           </div>
                           <span className="text-[10px] text-slate-500">
@@ -1259,7 +1259,7 @@ export default function Home() {
                             entity: "post",
                             user_id: currentUser?.id || null,
                             author_name: currentUser?.fullName || currentUser?.username || "Taraftar",
-                            author_role: currentUser?.role || "\u00dcye",
+                            author_role: currentUser?.role || "?ye",
                             category: "forum-" + forumRoom,
                             title: text.slice(0, 60),
                             content: text,
@@ -1275,7 +1275,7 @@ export default function Home() {
                       }
                     }
                   }}
-                  placeholder={"Canl\u0131 sohbete mesaj yaz (Enter ile g\u00f6nder)..."}
+                  placeholder={"Canl? sohbete mesaj yaz (Enter ile g?nder)..."}
                   className="flex-1 rounded-xl border border-white/10 bg-[#0D1119] px-3.5 py-2.5 text-xs text-white placeholder-slate-500 transition focus:border-[#EA5B0C] focus:outline-none"
                 />
                 <button
@@ -1293,7 +1293,7 @@ export default function Home() {
                           entity: "post",
                           user_id: currentUser?.id || null,
                           author_name: currentUser?.fullName || currentUser?.username || "Taraftar",
-                          author_role: currentUser?.role || "\u00dcye",
+                          author_role: currentUser?.role || "?ye",
                           category: "forum-" + forumRoom,
                           title: text.slice(0, 60),
                           content: text,
@@ -1310,27 +1310,27 @@ export default function Home() {
                   }}
                   className="rounded-xl bg-gradient-to-r from-[#EA5B0C] to-[#FF7A1A] px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-orange-600/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
                 >
-                  {forumSending ? "..." : "G\u00f6nder"}
+                  {forumSending ? "..." : "G?nder"}
                 </button>
               </div>
             </section>
           )}
-          {(activeNav === "Canl\u0131 Skor" || activeNav === "Fikst\u00fcr") && (
+          {(activeNav === "Canl? Skor" || activeNav === "Fikst?r") && (
             <section className="space-y-4 rounded-3xl border border-amber-500/25 bg-gradient-to-b from-[#141925] via-[#0F131D] to-[#0B0E15] p-5 text-white shadow-[0_20px_60px_rgba(0,0,0,0.55)]">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
                 <div className="flex items-center gap-3">
                   <LeagueLogoBadge id={selectedLeague} name={currentLeagueObj?.name} />
                   <div>
                     <h2 className="text-base font-black uppercase tracking-wide text-white">
-                      {activeNav === "Canl\u0131 Skor"
-                        ? "Canl\u0131 Skor Merkezi"
-                        : "Tam Fikst\u00fcr Listesi (\u0130leri Tarihli)"}
+                      {activeNav === "Canl? Skor"
+                        ? "Canl? Skor Merkezi"
+                        : "Tam Fikst?r Listesi (?leri Tarihli)"}
                     </h2>
                     <p className="text-xs text-slate-400">
-                      {currentLeagueObj?.name || "Lig"} \u2022{" "}
-                      {activeNav === "Canl\u0131 Skor"
-                        ? "G\u00fcn\u00fcn ma\u00e7lar\u0131 ve anl\u0131k skor durumu"
-                        : "Tarihi ileri olsa bile t\u00fcm fikst\u00fcr ma\u00e7lar\u0131"}
+                      {currentLeagueObj?.name || "Lig"} ?{" "}
+                      {activeNav === "Canl? Skor"
+                        ? "G?n?n ma?lar? ve anl?k skor durumu"
+                        : "Tarihi ileri olsa bile t?m fikst?r ma?lar?"}
                     </p>
                   </div>
                 </div>
@@ -1340,30 +1340,30 @@ export default function Home() {
                     type="text"
                     value={matchTeamFilter}
                     onChange={(e) => setMatchTeamFilter(e.target.value)}
-                    placeholder={"Tak\u0131m ara..."}
+                    placeholder={"Tak?m ara..."}
                     className="rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-xs text-white placeholder-slate-500 transition focus:border-[#EA5B0C] focus:outline-none"
                   />
                   <button
                     type="button"
-                    onClick={() => setActiveNav("Canl\u0131 Skor")}
+                    onClick={() => setActiveNav("Canl? Skor")}
                     className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-                      activeNav === "Canl\u0131 Skor"
+                      activeNav === "Canl? Skor"
                         ? "bg-gradient-to-r from-[#EA5B0C] to-[#FF7A1A] text-white shadow-lg shadow-orange-600/25"
                         : "border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
                     }`}
                   >
-                    {"Canl\u0131 Skor"}
+                    {"Canl? Skor"}
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActiveNav("Fikst\u00fcr")}
+                    onClick={() => setActiveNav("Fikst?r")}
                     className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-                      activeNav === "Fikst\u00fcr"
+                      activeNav === "Fikst?r"
                         ? "bg-gradient-to-r from-[#EA5B0C] to-[#FF7A1A] text-white shadow-lg shadow-orange-600/25"
                         : "border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
                     }`}
                   >
-                    {"T\u00fcm Fikst\u00fcr"}
+                    {"T?m Fikst?r"}
                   </button>
                 </div>
               </div>
@@ -1371,22 +1371,22 @@ export default function Home() {
               <div className="space-y-2.5">
                 {(Array.isArray(matches) ? matches : [])
                   .filter((m: any) => {
-                    const homeName = String(m?.teams?.home?.name || m?.homeTeam || "").toLowerCase();
+                    const homeName = String(m?.teams?.homei.name || m?.homeTeam || "").toLowerCase();
                     const awayName = String(m?.teams?.away?.name || m?.awayTeam || "").toLowerCase();
                     const q = matchTeamFilter.trim().toLowerCase();
                     if (q && !homeName.includes(q) && !awayName.includes(q)) return false;
                     return true;
                   })
                   .map((m: any, idx: number) => {
-                    const homeName = m?.teams?.home?.name || m?.homeTeam || "Ev Sahibi";
+                    const homeName = m?.teams?.homei.name || m?.homeTeam || "Ev Sahibi";
                     const awayName = m?.teams?.away?.name || m?.awayTeam || "Deplasman";
-                    const homeLogo = m?.teams?.home?.logo || m?.homeLogo || "";
+                    const homeLogo = m?.teams?.homei.logo || m?.homeLogo || "";
                     const awayLogo = m?.teams?.away?.logo || m?.awayLogo || "";
                     const scoreText =
                       m?.goals?.home !== null && m?.goals?.home !== undefined
                         ? `${m.goals.home} - ${m.goals.away ?? 0}`
                         : m?.score || "vs";
-                    const dateRaw = m?.fixture?.date || m?.date || "";
+                    const dateRaw = m?.fixturei.date || m?.date || "";
                     const dateLabel = dateRaw
                       ? new Date(dateRaw).toLocaleString("tr-TR", {
                           day: "2-digit",
@@ -1394,12 +1394,12 @@ export default function Home() {
                           hour: "2-digit",
                           minute: "2-digit",
                         })
-                      : "Planland\u0131";
-                    const statusLabel = m?.fixture?.status?.short || m?.status || "Program";
+                      : "Planland?";
+                    const statusLabel = m?.fixturei.status?.short || m?.status || "Program";
 
                     return (
                       <div
-                        key={m?.fixture?.id || m?.id || idx}
+                        key={m?.fixturei.id || m?.id || idx}
                         className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-black/40 px-4 py-3.5 text-xs transition hover:border-amber-500/40 hover:bg-white/[0.04]"
                       >
                         <div className="flex min-w-0 flex-1 items-center justify-end gap-2.5 text-right">
@@ -1414,7 +1414,7 @@ export default function Home() {
                             {scoreText}
                           </span>
                           <span className="mt-1 text-[10px] text-slate-400">
-                            {dateLabel} \u2022 {statusLabel}
+                            {dateLabel} ? {statusLabel}
                           </span>
                         </div>
 
@@ -2267,12 +2267,12 @@ export default function Home() {
             <div className="p-5">
               <div className="flex items-center justify-between text-center">
                 <div className="flex-1">
-                  <img src={selectedMatch.teams?.home?.logo} alt="" className="mx-auto h-14 w-14 object-contain" />
+                  <img src={selectedMatch.teams?.homei.logo} alt="" className="mx-auto h-14 w-14 object-contain" />
                   <p className="mt-2 text-sm font-bold text-white">{selectedMatch.teams?.homei.name}</p>
                 </div>
                 <div className="px-4">
                   <span className="rounded bg-red-600 px-2.5 py-0.5 text-xs font-bold text-white">
-                    {selectedMatch.fixture?.status?.short}
+                    {selectedMatch.fixturei.status?.short}
                   </span>
                   <div className="mt-2 text-3xl font-black text-white">
                     {selectedMatch.goals?.home} - {selectedMatch.goals?.away}
@@ -2321,11 +2321,11 @@ export default function Home() {
                         <div className="flex flex-wrap items-center justify-center gap-4 rounded-xl border border-white/10 bg-black/30 p-3 text-gray-300">
                           <span className="flex items-center gap-1">
                             <MapPin className="h-3.5 w-3.5 text-orange-500" />
-                            {matchDetail?.venue || selectedMatch.fixture?.venue?.name}
+                            {matchDetail?.venue || selectedMatch.fixturei.venuei.name}
                           </span>
                           <span className="flex items-center gap-1">
                             <Clock className="h-3.5 w-3.5 text-orange-500" />
-                            {selectedMatch.fixture?.date} • {selectedMatch.fixture?.time}
+                            {selectedMatch.fixturei.date} • {selectedMatch.fixturei.time}
                           </span>
                         </div>
                         {(matchDetail?.events || []).length > 0 ? (

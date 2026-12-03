@@ -72,7 +72,7 @@ export async function POST(req: Request) {
 
     if (action === "seed_users" && Array.isArray(body.users)) {
       for (const u of body.users) {
-        if (!u?.username) continue;
+        if (!u.username) continue;
         const uname = String(u.username).trim();
         const role = ["admin", "moderator", "editor", "user"].includes(u.role) ? u.role : "user";
         const { data: existing } = await supabase
