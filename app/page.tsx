@@ -198,6 +198,7 @@ export default function Home() {
   const [selectedTeam, setSelectedTeam] = useState<any>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [matches, setMatches] = useState<any[]>([]);
+  const [matchTeamFilter, setMatchTeamFilter] = useState("");
   const [standings, setStandings] = useState<any[]>([]);
   const [apiNews, setApiNews] = useState<any[]>([]);
   const [liveCount, setLiveCount] = useState(0);
@@ -1154,13 +1155,13 @@ export default function Home() {
                       Canl? Taraftar Sohbeti
                     </h2>
                     <p className="text-[11px] text-gray-400">
-                      Anl?k sohbet ak?? ?? Ma ?? n?, Ma? Sonu ve Genel Sohbet
+                      Anl?k sohbet ak??? ? Ma? ?n?, Ma? Sonu ve Genel Sohbet
                     </p>
                   </div>
                 </div>
                 <div className="flex gap-1 rounded-xl bg-black/50 p-1 text-xs font-bold">
                   {[
-                    { id: "on", label: "Ma ?? n?" },
+                    { id: "on", label: "Ma? ?n?" },
                     { id: "son", label: "Ma? Sonu" },
                     { id: "genel", label: "Genel Sohbet" },
                   ].map((room) => (
@@ -1186,7 +1187,7 @@ export default function Home() {
                     const cat = String(p?.category || "").toLowerCase();
                     const target = "forum-" + forumRoom;
                     if (cat === target) return true;
-                    if (forumRoom === "on" && (cat.includes("ma ?? n?") || cat.includes("mac onu"))) return true;
+                    if (forumRoom === "on" && (cat.includes("ma? ?n?") || cat.includes("mac onu"))) return true;
                     if (forumRoom === "son" && (cat.includes("ma? sonu") || cat.includes("mac sonu"))) return true;
                     if (forumRoom === "genel" && (cat.includes("genel") || cat === "sohbet")) return true;
                     return false;
@@ -1306,17 +1307,28 @@ export default function Home() {
           {(activeNav === "Canl? Skor" || activeNav === "Fikst?r") && (
             <section className="space-y-4 rounded-2xl border border-white/10 bg-[#12161F] p-4 text-white">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-                <div>
-                  <h2 className="text-base font-black uppercase tracking-wide text-white">
-                    {activeNav === "Canl? Skor" ? "Canl? Skor Merkezi" : "Tam Fikst?r Listesi (?leri Tarihli)"}
-                  </h2>
-                  <p className="text-xs text-gray-400">
-                    {activeNav === "Canl? Skor"
-                      ? "G?n?n ma?lar? ve anl?k skor durumu"
-                      : "Tarihi ileri olsa bile se?ili ligin t?m fikst?r ma?lar?"}
-                  </p>
+                <div className="flex items-center gap-2.5">
+                  <LeagueLogoBadge id={selectedLeague} name={currentLeagueObj?.name} />
+                  <div>
+                    <h2 className="text-base font-black uppercase tracking-wide text-white">
+                      {activeNav === "Canl? Skor" ? "Canl? Skor Merkezi" : "Tam Fikst?r Listesi (?leri Tarihli)"}
+                    </h2>
+                    <p className="text-xs text-gray-400">
+                      {currentLeagueObj?.name || "Lig"} ?{" "}
+                      {activeNav === "Canl? Skor"
+                        ? "G?n?n ma?lar? ve anl?k skor durumu"
+                        : "Tarihi ileri olsa bile t?m fikst?r ma?lar?"}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={matchTeamFilter}
+                    onChange={(e) => setMatchTeamFilter(e.target.value)}
+                    placeholder="Tak?m ara..."
+                    className="rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-xs text-white placeholder-gray-500 focus:border-[#EA5B0C] focus:outline-none"
+                  />
                   <button
                     type="button"
                     onClick={() => setActiveNav("Canl? Skor")}
@@ -1345,9 +1357,11 @@ export default function Home() {
               <div className="space-y-2.5">
                 {(Array.isArray(matches) ? matches : [])
                   .filter((m: any) => {
-                    if (activeNav === "Fikst?r") return true;
-                    const st = String(m?.fixture?.status?.short || m?.status || "").toUpperCase();
-                    return ["1H", "2H", "HT", "LIVE", "ET", "P", "BT"].includes(st) || activeNav === "Canl? Skor";
+                    const homeName = String(m?.teams?.home?.name || m?.homeTeam || "").toLowerCase();
+                    const awayName = String(m?.teams?.away?.name || m?.awayTeam || "").toLowerCase();
+                    const q = matchTeamFilter.trim().toLowerCase();
+                    if (q && !homeName.includes(q) && !awayName.includes(q)) return false;
+                    return true;
                   })
                   .map((m: any, idx: number) => {
                     const homeName = m?.teams?.home?.name || m?.homeTeam || "Ev Sahibi";
@@ -1356,7 +1370,7 @@ export default function Home() {
                     const awayLogo = m?.teams?.away?.logo || m?.awayLogo || "";
                     const scoreText =
                       m?.goals?.home !== null && m?.goals?.home !== undefined
-                        ? `${m.goals.home} - ${m.goals.away  ?? 0}`
+                        ? `${m.goals.home} - ${m.goals.away ?? 0}`
                         : m?.score || "vs";
                     const dateRaw = m?.fixture?.date || m?.date || "";
                     const dateLabel = dateRaw
@@ -1372,8 +1386,7 @@ export default function Home() {
                     return (
                       <div
                         key={m?.fixture?.id || m?.id || idx}
-                        onClick={() => openMatchDetails(m)}
-                        className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-xs transition hover:border-orange-500/50 hover:bg-white/[0.04]"
+                        className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-xs transition hover:border-orange-500/50 hover:bg-white/[0.04]"
                       >
                         <div className="flex min-w-0 flex-1 items-center justify-end gap-2 text-right">
                           <span className="truncate font-bold text-white">{homeName}</span>
