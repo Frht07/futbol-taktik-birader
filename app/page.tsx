@@ -1268,8 +1268,6 @@ export default function Home() {
                         if (res.ok && data?.post) {
                           setPosts((prev: any[]) => [data.post, ...(Array.isArray(prev) ? prev : [])]);
                           setForumInput("");
-                        } else if (typeof showToast === "function") {
-                          showToast(data?.error || "Mesaj g?nderilemedi.", "error");
                         }
                       } finally {
                         setForumSending(false);
@@ -1304,8 +1302,6 @@ export default function Home() {
                       if (res.ok && data?.post) {
                         setPosts((prev: any[]) => [data.post, ...(Array.isArray(prev) ? prev : [])]);
                         setForumInput("");
-                      } else if (typeof showToast === "function") {
-                        showToast(data?.error || "Mesaj g?nderilemedi.", "error");
                       }
                     } finally {
                       setForumSending(false);
