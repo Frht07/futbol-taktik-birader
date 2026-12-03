@@ -289,7 +289,7 @@ export default function Home() {
     ? matches
         .filter((m: any) => m?.isLive || String(m?.status || "").toLowerCase().includes("live"))
         .slice(0, 2)
-        .map((m: any) => `CANLI: ${m.homeTeam || m.home || ""} ${m.homeScore ? ""} - ${m.awayScore ? ""} ${m.awayTeam || m.away || ""}`.trim())
+        .map((m: any) => `CANLI: ${m.homeTeam || m.home || ""} ${m.homeScore ?? ""} - ${m.awayScore ?? ""} ${m.awayTeam || m.away || ""}`.trim())
     : [];
 
   const newsSnippets = Array.isArray(apiNews)
@@ -1155,7 +1155,7 @@ export default function Home() {
                       Canl? Taraftar Sohbeti
                     </h2>
                     <p className="text-[11px] text-gray-400">
-                      Anl?k sohbet ak? ? Ma? ?n?, Ma? Sonu ve Genel Sohbet
+                      Anl?k sohbet ak??? ? Ma? ?n?, Ma? Sonu ve Genel Sohbet
                     </p>
                   </div>
                 </div>
@@ -1185,12 +1185,12 @@ export default function Home() {
                 {(() => {
                   const roomPosts = (Array.isArray(posts) ? posts : [])
                     .filter((item: any) => {
-                      const cat = String(item?.category || "").toLowerCase();
+                      const cat = String(item?.category || "").toLowerCase().trim();
                       const target = "forum-" + forumRoom;
                       if (cat === target) return true;
-                      if (forumRoom === "on" && (cat.includes("ma? ?n?") || cat.includes("mac onu"))) return true;
-                      if (forumRoom === "son" && (cat.includes("ma? sonu") || cat.includes("mac sonu"))) return true;
-                      if (forumRoom === "genel" && (cat.includes("genel") || cat === "sohbet")) return true;
+                      if (forumRoom === "on" && (cat.includes("?n") || cat.includes("on"))) return true;
+                      if (forumRoom === "son" && cat.includes("son")) return true;
+                      if (forumRoom === "genel" && (cat.includes("genel") || cat === "sohbet" || cat === "")) return true;
                       return false;
                     })
                     .slice()
@@ -1268,6 +1268,8 @@ export default function Home() {
                         if (res.ok && data?.post) {
                           setPosts((prev: any[]) => [data.post, ...(Array.isArray(prev) ? prev : [])]);
                           setForumInput("");
+                        } else if (typeof showToast === "function") {
+                          showToast(data?.error || "Mesaj g?nderilemedi.", "error");
                         }
                       } finally {
                         setForumSending(false);
@@ -1302,6 +1304,8 @@ export default function Home() {
                       if (res.ok && data?.post) {
                         setPosts((prev: any[]) => [data.post, ...(Array.isArray(prev) ? prev : [])]);
                         setForumInput("");
+                      } else if (typeof showToast === "function") {
+                        showToast(data?.error || "Mesaj g?nderilemedi.", "error");
                       }
                     } finally {
                       setForumSending(false);
@@ -1381,7 +1385,7 @@ export default function Home() {
                     const awayLogo = m?.teams?.away?.logo || m?.awayLogo || "";
                     const scoreText =
                       m?.goals?.home !== null && m?.goals?.home !== undefined
-                        ? `${m.goals.home} - ${m.goals.away ? 0}`
+                        ? `${m.goals.home} - ${m.goals.away ?? 0}`
                         : m?.score || "vs";
                     const dateRaw = m?.fixture?.date || m?.date || "";
                     const dateLabel = dateRaw
@@ -1427,6 +1431,7 @@ export default function Home() {
               </div>
             </section>
           )}
+
 
           {activeNav === "Admin Paneli" && canAccessAdminPanel && (
             <AdminPanel
