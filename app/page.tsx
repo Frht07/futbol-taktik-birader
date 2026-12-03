@@ -936,7 +936,7 @@ export default function Home() {
                   />
                 </div>
                 <div className="leading-tight">
-                  <div className="text-sm font-black tracking-wide text-white">FUTBOL TAKT?K B?RADER</div>
+                  <div className="text-sm font-black tracking-wide text-white">FUTBOL TAKT\u0130K B\u0130RADER</div>
                   <div className="text-[11px] font-medium text-orange-400/90">Taktik &amp; Analiz Platformu</div>
                 </div>
               </button>
@@ -1127,52 +1127,53 @@ export default function Home() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setActiveNav("Canl? Skor")}
+                onClick={() => setActiveNav("Canl\u0131 Skor")}
                 className="rounded-lg bg-white/10 px-2.5 py-1 font-semibold text-white hover:bg-[#EA5B0C]"
               >
-                G?n?n Canl? Ma?lar?
+                G\u00fcn\u00fcn Canl\u0131 Ma\u00e7lar\u0131
               </button>
               <button
                 type="button"
-                onClick={() => setActiveNav("Fikst?r")}
+                onClick={() => setActiveNav("Fikst\u00fcr")}
                 className="rounded-lg bg-white/10 px-2.5 py-1 font-semibold text-white hover:bg-[#EA5B0C]"
               >
-                ?leri D?nem Fikst?r
+                \u0130leri D\u00f6nem Fikst\u00fcr
               </button>
             </div>
           </div>
 
           {activeNav === "Forum" && (
-            <section className="space-y-3 rounded-2xl border border-orange-500/30 bg-[#0F131C] p-4 text-white shadow-xl">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/40 bg-red-600/20 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-red-400">
-                    <span className="h-2 w-2 animate-ping rounded-full bg-red-500" />
+            <section className="space-y-4 rounded-3xl border border-amber-500/25 bg-gradient-to-b from-[#141925] via-[#0F131D] to-[#0B0E15] p-5 text-white shadow-[0_20px_60px_rgba(0,0,0,0.55)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-black uppercase tracking-widest text-emerald-300">
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
                     CANLI SOHBET
                   </span>
                   <div>
-                    <h2 className="text-sm font-black uppercase tracking-wide text-white">
-                      Canl? Taraftar Sohbeti
+                    <h2 className="text-base font-black tracking-wide text-white">
+                      {"Canl\u0131 Taraftar Sohbeti"}
                     </h2>
-                    <p className="text-[11px] text-gray-400">
-                      Anl?k sohbet ak??? ? Ma? ?n?, Ma? Sonu ve Genel Sohbet
+                    <p className="text-xs text-slate-400">
+                      {"Anl\u0131k sohbet ak\u0131\u015f\u0131 \u2022 Ma\u00e7 \u00d6n\u00fc, Ma\u00e7 Sonu ve Genel Sohbet"}
                     </p>
                   </div>
                 </div>
-                <div className="flex gap-1 rounded-xl bg-black/50 p-1 text-xs font-bold">
+
+                <div className="flex items-center gap-1 rounded-2xl border border-white/10 bg-black/50 p-1 text-xs font-bold">
                   {[
-                    { id: "on", label: "Ma? ?n?" },
-                    { id: "son", label: "Ma? Sonu" },
+                    { id: "on", label: "Ma\u00e7 \u00d6n\u00fc" },
+                    { id: "son", label: "Ma\u00e7 Sonu" },
                     { id: "genel", label: "Genel Sohbet" },
                   ].map((room) => (
                     <button
                       key={room.id}
                       type="button"
                       onClick={() => setForumRoom(room.id as "on" | "son" | "genel")}
-                      className={`rounded-lg px-3 py-1.5 transition ${
+                      className={`rounded-xl px-3.5 py-2 transition-all ${
                         forumRoom === room.id
-                          ? "bg-[#EA5B0C] text-white"
-                          : "text-gray-300 hover:bg-white/10 hover:text-white"
+                          ? "bg-gradient-to-r from-[#EA5B0C] to-[#FF7A1A] text-white shadow-lg shadow-orange-600/25"
+                          : "text-slate-300 hover:bg-white/10 hover:text-white"
                       }`}
                     >
                       {room.label}
@@ -1181,14 +1182,14 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="max-h-[420px] space-y-2 overflow-y-auto rounded-xl border border-white/10 bg-[#090C12] p-3">
+              <div className="max-h-[430px] space-y-2.5 overflow-y-auto rounded-2xl border border-white/10 bg-[#080B11]/90 p-4">
                 {(() => {
                   const roomPosts = (Array.isArray(posts) ? posts : [])
                     .filter((item: any) => {
                       const cat = String(item?.category || "").toLowerCase().trim();
                       const target = "forum-" + forumRoom;
                       if (cat === target) return true;
-                      if (forumRoom === "on" && (cat.includes("?n") || cat.includes("on"))) return true;
+                      if (forumRoom === "on" && (cat.includes("\u00f6n") || cat.includes("on"))) return true;
                       if (forumRoom === "son" && cat.includes("son")) return true;
                       if (forumRoom === "genel" && (cat.includes("genel") || cat === "sohbet" || cat === "")) return true;
                       return false;
@@ -1198,8 +1199,8 @@ export default function Home() {
 
                   if (roomPosts.length === 0) {
                     return (
-                      <div className="rounded-lg border border-dashed border-white/10 py-8 text-center text-xs text-gray-400">
-                        Bu odada hen?z mesaj yok. ?lk mesaj? yazarak canl? sohbeti ba?lat!
+                      <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] py-10 text-center text-xs text-slate-400">
+                        {"Bu odada hen\u00fcz mesaj yok. \u0130lk mesaj\u0131 yazarak canl\u0131 sohbeti ba\u015flat!"}
                       </div>
                     );
                   }
@@ -1207,22 +1208,22 @@ export default function Home() {
                   return roomPosts.map((post: any, idx: number) => (
                     <div
                       key={post?.id || idx}
-                      className="flex items-start gap-2.5 rounded-lg border border-white/5 bg-white/[0.03] px-3 py-2 text-xs hover:border-white/10"
+                      className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs transition hover:border-amber-500/35 hover:bg-white/[0.05]"
                     >
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EA5B0C]/20 text-[11px] font-black text-orange-400">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#EA5B0C]/30 to-amber-500/10 text-xs font-black text-orange-300 ring-1 ring-orange-500/30">
                         {String(post?.author_name || "T").slice(0, 1).toUpperCase()}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2 text-[11px]">
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-2">
                             <span className="font-bold text-orange-300">
                               {post?.author_name || "Anonim"}
                             </span>
-                            <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-gray-300">
-                              {post?.author_role || "?ye"}
+                            <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
+                              {post?.author_role || "\u00dcye"}
                             </span>
                           </div>
-                          <span className="text-[10px] text-gray-500">
+                          <span className="text-[10px] text-slate-500">
                             {post?.created_at
                               ? new Date(post.created_at).toLocaleTimeString("tr-TR", {
                                   hour: "2-digit",
@@ -1231,7 +1232,7 @@ export default function Home() {
                               : ""}
                           </span>
                         </div>
-                        <p className="mt-0.5 break-words text-gray-100">
+                        <p className="mt-1 break-words leading-relaxed text-slate-100">
                           {post?.content || post?.title}
                         </p>
                       </div>
@@ -1240,7 +1241,7 @@ export default function Home() {
                 })()}
               </div>
 
-              <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/40 p-2">
+              <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-black/50 p-2">
                 <input
                   type="text"
                   value={forumInput}
@@ -1258,7 +1259,7 @@ export default function Home() {
                             entity: "post",
                             user_id: currentUser?.id || null,
                             author_name: currentUser?.fullName || currentUser?.username || "Taraftar",
-                            author_role: currentUser?.role || "?ye",
+                            author_role: currentUser?.role || "\u00dcye",
                             category: "forum-" + forumRoom,
                             title: text.slice(0, 60),
                             content: text,
@@ -1274,8 +1275,8 @@ export default function Home() {
                       }
                     }
                   }}
-                  placeholder="Canl? sohbete mesaj yaz (Enter ile g?nder)..."
-                  className="flex-1 rounded-lg border border-white/10 bg-[#0D1017] px-3 py-2 text-xs text-white placeholder-gray-500 focus:border-[#EA5B0C] focus:outline-none"
+                  placeholder={"Canl\u0131 sohbete mesaj yaz (Enter ile g\u00f6nder)..."}
+                  className="flex-1 rounded-xl border border-white/10 bg-[#0D1119] px-3.5 py-2.5 text-xs text-white placeholder-slate-500 transition focus:border-[#EA5B0C] focus:outline-none"
                 />
                 <button
                   type="button"
@@ -1292,7 +1293,7 @@ export default function Home() {
                           entity: "post",
                           user_id: currentUser?.id || null,
                           author_name: currentUser?.fullName || currentUser?.username || "Taraftar",
-                          author_role: currentUser?.role || "?ye",
+                          author_role: currentUser?.role || "\u00dcye",
                           category: "forum-" + forumRoom,
                           title: text.slice(0, 60),
                           content: text,
@@ -1307,60 +1308,62 @@ export default function Home() {
                       setForumSending(false);
                     }
                   }}
-                  className="rounded-lg bg-[#EA5B0C] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#ff6a1a] disabled:opacity-50"
+                  className="rounded-xl bg-gradient-to-r from-[#EA5B0C] to-[#FF7A1A] px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-orange-600/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
                 >
-                  {forumSending ? "..." : "G?nder"}
+                  {forumSending ? "..." : "G\u00f6nder"}
                 </button>
               </div>
             </section>
           )}
-
-          {(activeNav === "Canl? Skor" || activeNav === "Fikst?r") && (
-            <section className="space-y-4 rounded-2xl border border-white/10 bg-[#12161F] p-4 text-white shadow-xl">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
-                <div className="flex items-center gap-2.5">
+          {(activeNav === "Canl\u0131 Skor" || activeNav === "Fikst\u00fcr") && (
+            <section className="space-y-4 rounded-3xl border border-amber-500/25 bg-gradient-to-b from-[#141925] via-[#0F131D] to-[#0B0E15] p-5 text-white shadow-[0_20px_60px_rgba(0,0,0,0.55)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+                <div className="flex items-center gap-3">
                   <LeagueLogoBadge id={selectedLeague} name={currentLeagueObj?.name} />
                   <div>
                     <h2 className="text-base font-black uppercase tracking-wide text-white">
-                      {activeNav === "Canl? Skor" ? "Canl? Skor Merkezi" : "Tam Fikst?r Listesi (?leri Tarihli)"}
+                      {activeNav === "Canl\u0131 Skor"
+                        ? "Canl\u0131 Skor Merkezi"
+                        : "Tam Fikst\u00fcr Listesi (\u0130leri Tarihli)"}
                     </h2>
-                    <p className="text-xs text-gray-400">
-                      {currentLeagueObj?.name || "Lig"} ?{" "}
-                      {activeNav === "Canl? Skor"
-                        ? "G?n?n ma?lar? ve anl?k skor durumu"
-                        : "Tarihi ileri olsa bile t?m fikst?r ma?lar?"}
+                    <p className="text-xs text-slate-400">
+                      {currentLeagueObj?.name || "Lig"} \u2022{" "}
+                      {activeNav === "Canl\u0131 Skor"
+                        ? "G\u00fcn\u00fcn ma\u00e7lar\u0131 ve anl\u0131k skor durumu"
+                        : "Tarihi ileri olsa bile t\u00fcm fikst\u00fcr ma\u00e7lar\u0131"}
                     </p>
                   </div>
                 </div>
+
                 <div className="flex flex-wrap items-center gap-2">
                   <input
                     type="text"
                     value={matchTeamFilter}
                     onChange={(e) => setMatchTeamFilter(e.target.value)}
-                    placeholder="Tak?m ara..."
-                    className="rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-xs text-white placeholder-gray-500 focus:border-[#EA5B0C] focus:outline-none"
+                    placeholder={"Tak\u0131m ara..."}
+                    className="rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-xs text-white placeholder-slate-500 transition focus:border-[#EA5B0C] focus:outline-none"
                   />
                   <button
                     type="button"
-                    onClick={() => setActiveNav("Canl? Skor")}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                      activeNav === "Canl? Skor"
-                        ? "bg-[#EA5B0C] text-white"
-                        : "bg-white/5 text-gray-300 hover:bg-white/10"
+                    onClick={() => setActiveNav("Canl\u0131 Skor")}
+                    className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                      activeNav === "Canl\u0131 Skor"
+                        ? "bg-gradient-to-r from-[#EA5B0C] to-[#FF7A1A] text-white shadow-lg shadow-orange-600/25"
+                        : "border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
                     }`}
                   >
-                    Canl? Skor
+                    {"Canl\u0131 Skor"}
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActiveNav("Fikst?r")}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                      activeNav === "Fikst?r"
-                        ? "bg-[#EA5B0C] text-white"
-                        : "bg-white/5 text-gray-300 hover:bg-white/10"
+                    onClick={() => setActiveNav("Fikst\u00fcr")}
+                    className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                      activeNav === "Fikst\u00fcr"
+                        ? "bg-gradient-to-r from-[#EA5B0C] to-[#FF7A1A] text-white shadow-lg shadow-orange-600/25"
+                        : "border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
                     }`}
                   >
-                    T?m Fikst?r
+                    {"T\u00fcm Fikst\u00fcr"}
                   </button>
                 </div>
               </div>
@@ -1391,33 +1394,33 @@ export default function Home() {
                           hour: "2-digit",
                           minute: "2-digit",
                         })
-                      : "Planland?";
+                      : "Planland\u0131";
                     const statusLabel = m?.fixture?.status?.short || m?.status || "Program";
 
                     return (
                       <div
                         key={m?.fixture?.id || m?.id || idx}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-xs transition hover:border-orange-500/50 hover:bg-white/[0.04]"
+                        className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-black/40 px-4 py-3.5 text-xs transition hover:border-amber-500/40 hover:bg-white/[0.04]"
                       >
-                        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 text-right">
+                        <div className="flex min-w-0 flex-1 items-center justify-end gap-2.5 text-right">
                           <span className="truncate font-bold text-white">{homeName}</span>
                           {homeLogo ? (
-                            <img src={homeLogo} alt={homeName} className="h-5 w-5 shrink-0 object-contain" />
+                            <img src={homeLogo} alt={homeName} className="h-6 w-6 shrink-0 object-contain" />
                           ) : null}
                         </div>
 
                         <div className="flex shrink-0 flex-col items-center px-2">
-                          <span className="rounded-md bg-[#EA5B0C]/20 px-2.5 py-1 font-black text-orange-300">
+                          <span className="rounded-lg border border-orange-500/30 bg-[#EA5B0C]/20 px-3 py-1 font-black text-orange-300">
                             {scoreText}
                           </span>
-                          <span className="mt-1 text-[10px] text-gray-400">
-                            {dateLabel} ? {statusLabel}
+                          <span className="mt-1 text-[10px] text-slate-400">
+                            {dateLabel} \u2022 {statusLabel}
                           </span>
                         </div>
 
-                        <div className="flex min-w-0 flex-1 items-center justify-start gap-2 text-left">
+                        <div className="flex min-w-0 flex-1 items-center justify-start gap-2.5 text-left">
                           {awayLogo ? (
-                            <img src={awayLogo} alt={awayName} className="h-5 w-5 shrink-0 object-contain" />
+                            <img src={awayLogo} alt={awayName} className="h-6 w-6 shrink-0 object-contain" />
                           ) : null}
                           <span className="truncate font-bold text-white">{awayName}</span>
                         </div>
@@ -1427,8 +1430,6 @@ export default function Home() {
               </div>
             </section>
           )}
-
-
           {activeNav === "Admin Paneli" && canAccessAdminPanel && (
             <AdminPanel
               currentUser={currentUser}
