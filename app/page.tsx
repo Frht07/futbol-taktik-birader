@@ -1110,6 +1110,124 @@ export default function Home() {
         </aside>
 
         <main className="space-y-4 lg:col-span-7">
+          {activeNav === "Forum" && (
+            <section className="space-y-4 rounded-2xl border border-white/10 bg-[#12161F] p-4 text-white">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div>
+                  <h2 className="text-base font-black uppercase tracking-wide text-white">
+                    Taraftar Forumu & Sohbet Odalar?
+                  </h2>
+                  <p className="text-xs text-gray-400">
+                    Ma? ?n?, Ma? Sonu ve Genel Sohbet ba?l?klar?nda fikirlerini payla?.
+                  </p>
+                </div>
+                <div className="flex gap-1.5 rounded-xl bg-black/40 p-1 text-xs font-bold">
+                  {[
+                    { id: "on", label: "Ma? ?n?" },
+                    { id: "son", label: "Ma? Sonu" },
+                    { id: "genel", label: "Genel Sohbet" },
+                  ].map((room) => (
+                    <button
+                      key={room.id}
+                      type="button"
+                      onClick={() => setForumRoom(room.id as "on" | "son" | "genel")}
+                      className={`rounded-lg px-3 py-1.5 transition ${
+                        forumRoom === room.id
+                          ? "bg-[#EA5B0C] text-white"
+                          : "text-gray-300 hover:bg-white/10 hover:text-white"
+                      }`}
+                    >
+                      {room.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2 rounded-xl border border-white/10 bg-black/30 p-3">
+                <textarea
+                  rows={2}
+                  value={forumInput}
+                  onChange={(e) => setForumInput(e.target.value)}
+                  placeholder="Bu odaya mesaj?n? veya analizini yaz..."
+                  className="w-full resize-none rounded-lg border border-white/10 bg-[#0D1017] p-2.5 text-xs text-white placeholder-gray-500 focus:border-[#EA5B0C] focus:outline-none"
+                />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-gray-400">
+                    Aktif Oda: <strong className="text-white">{forumRoom === "on" ? "Ma? ?n?" : forumRoom === "son" ? "Ma? Sonu" : "Genel Sohbet"}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    disabled={forumSending || !forumInput.trim()}
+                    onClick={async () => {
+                      const text = forumInput.trim();
+                      if (!text) return;
+                      setForumSending(true);
+                      try {
+                        const res = await fetch("/api/community", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            entity: "post",
+                            user_id: currentUser?.id || null,
+                            author_name: currentUser?.fullName || currentUser?.username || "Taraftar",
+                            author_role: currentUser?.role || "?ye",
+                            category: "forum-" + forumRoom,
+                            title: text.slice(0, 60),
+                            content: text,
+                          }),
+                        });
+                        const data = await res.json();
+                        if (res.ok && data?.post) {
+                          setPosts((prev: any[]) => [data.post, ...(Array.isArray(prev) ? prev : [])]);
+                          setForumInput("");
+                        }
+                      } finally {
+                        setForumSending(false);
+                      }
+                    }}
+                    className="rounded-lg bg-[#EA5B0C] px-4 py-1.5 text-xs font-bold text-white transition hover:bg-[#ff6a1a] disabled:opacity-50"
+                  >
+                    {forumSending ? "G?nderiliyor..." : "Mesaj G?nder"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                {(Array.isArray(posts) ? posts : [])
+                  .filter((p: any) => {
+                    const cat = String(p?.category || "").toLowerCase();
+                    const target = "forum-" + forumRoom;
+                    if (cat === target) return true;
+                    if (forumRoom === "on" && (cat.includes("ma? ?n?") || cat.includes("mac onu"))) return true;
+                    if (forumRoom === "son" && (cat.includes("ma? sonu") || cat.includes("mac sonu"))) return true;
+                    if (forumRoom === "genel" && (cat.includes("genel") || cat === "sohbet")) return true;
+                    return false;
+                  })
+                  .map((post: any, idx: number) => (
+                    <div
+                      key={post?.id || idx}
+                      className="rounded-xl border border-white/10 bg-black/25 p-3 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-gray-400">
+                        <span className="font-bold text-white">
+                          {post?.author_name || "Anonim"}{" "}
+                          <span className="ml-1 rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-gray-300">
+                            {post?.author_role || "?ye"}
+                          </span>
+                        </span>
+                        <span>
+                          {post?.created_at ? new Date(post.created_at).toLocaleString("tr-TR") : ""}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 whitespace-pre-wrap text-gray-200">
+                        {post?.content || post?.title}
+                      </p>
+                    </div>
+                  ))}
+              </div>
+            </section>
+          )}
+
           {activeNav === "Admin Paneli" && canAccessAdminPanel && (
             <AdminPanel
               currentUser={currentUser}
