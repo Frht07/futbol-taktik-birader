@@ -289,7 +289,7 @@ export default function Home() {
     ? matches
         .filter((m: any) => m?.isLive || String(m?.status || "").toLowerCase().includes("live"))
         .slice(0, 2)
-        .map((m: any) => `CANLI: ${m.homeTeam || m.home || ""} ${m.homeScore  ?? ""} - ${m.awayScore  ?? ""} ${m.awayTeam || m.away || ""}`.trim())
+        .map((m: any) => `CANLI: ${m.homeTeam || m.home || ""} ${m.homeScore ?? ""} - ${m.awayScore ?? ""} ${m.awayTeam || m.away || ""}`.trim())
     : [];
 
   const newsSnippets = Array.isArray(apiNews)
@@ -1155,7 +1155,7 @@ export default function Home() {
                       Canl? Taraftar Sohbeti
                     </h2>
                     <p className="text-[11px] text-gray-400">
-                      Anl?k sohbet ak??? ? Ma? ?n?, Ma? Sonu ve Genel Sohbet
+                      Anl?k sohbet ak? ? Ma? ?n?, Ma? Sonu ve Genel Sohbet
                     </p>
                   </div>
                 </div>
@@ -1182,19 +1182,29 @@ export default function Home() {
               </div>
 
               <div className="max-h-[420px] space-y-2 overflow-y-auto rounded-xl border border-white/10 bg-[#090C12] p-3">
-                {(Array.isArray(posts) ? posts : [])
-                  .filter((p: any) => {
-                    const cat = String(p?.category || "").toLowerCase();
-                    const target = "forum-" + forumRoom;
-                    if (cat === target) return true;
-                    if (forumRoom === "on" && (cat.includes("ma? ?n?") || cat.includes("mac onu"))) return true;
-                    if (forumRoom === "son" && (cat.includes("ma? sonu") || cat.includes("mac sonu"))) return true;
-                    if (forumRoom === "genel" && (cat.includes("genel") || cat === "sohbet")) return true;
-                    return false;
-                  })
-                  .slice()
-                  .reverse()
-                  .map((post: any, idx: number) => (
+                {(() => {
+                  const roomPosts = (Array.isArray(posts) ? posts : [])
+                    .filter((item: any) => {
+                      const cat = String(item?.category || "").toLowerCase();
+                      const target = "forum-" + forumRoom;
+                      if (cat === target) return true;
+                      if (forumRoom === "on" && (cat.includes("ma? ?n?") || cat.includes("mac onu"))) return true;
+                      if (forumRoom === "son" && (cat.includes("ma? sonu") || cat.includes("mac sonu"))) return true;
+                      if (forumRoom === "genel" && (cat.includes("genel") || cat === "sohbet")) return true;
+                      return false;
+                    })
+                    .slice()
+                    .reverse();
+
+                  if (roomPosts.length === 0) {
+                    return (
+                      <div className="rounded-lg border border-dashed border-white/10 py-8 text-center text-xs text-gray-400">
+                        Bu odada hen?z mesaj yok. ?lk mesaj? yazarak canl? sohbeti ba?lat!
+                      </div>
+                    );
+                  }
+
+                  return roomPosts.map((post: any, idx: number) => (
                     <div
                       key={post?.id || idx}
                       className="flex items-start gap-2.5 rounded-lg border border-white/5 bg-white/[0.03] px-3 py-2 text-xs hover:border-white/10"
@@ -1226,7 +1236,8 @@ export default function Home() {
                         </p>
                       </div>
                     </div>
-                  ))}
+                  ));
+                })()}
               </div>
 
               <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/40 p-2">
@@ -1305,8 +1316,8 @@ export default function Home() {
           )}
 
           {(activeNav === "Canl? Skor" || activeNav === "Fikst?r") && (
-            <section className="space-y-4 rounded-2xl border border-white/10 bg-[#12161F] p-4 text-white">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <section className="space-y-4 rounded-2xl border border-white/10 bg-[#12161F] p-4 text-white shadow-xl">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
                 <div className="flex items-center gap-2.5">
                   <LeagueLogoBadge id={selectedLeague} name={currentLeagueObj?.name} />
                   <div>

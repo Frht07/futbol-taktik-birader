@@ -406,8 +406,8 @@ export function AdminPanel({
         .then((d) => {
           if (!active || !d) return;
           setTrafficStats({
-            activeVisitors: Number(d.activeVisitors  ?? d.activeCount  ?? 0),
-            totalEvents: Number(d.totalEvents  ?? d.eventCount  ?? 0),
+            activeVisitors: Number(d.activeVisitors ?? d.activeCount ?? 0),
+            totalEvents: Number(d.totalEvents ?? d.eventCount ?? 0),
             topPaths: Array.isArray(d.topPaths) ? d.topPaths.slice(0, 4) : [],
           });
         })
