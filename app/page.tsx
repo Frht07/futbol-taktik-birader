@@ -58,6 +58,32 @@ const LEAGUE_LOGOS: Record<string, string> = {
   "3": "https://media.api-sports.io/football/leagues/3.png",
 };
 
+
+function FormStripChart({ form }: { form?: string }) {
+  const raw = String(form || "").trim().toUpperCase();
+  const letters = raw
+    ? raw.split("").filter((ch) => ["W", "D", "L", "G", "B", "M"].includes(ch)).slice(-5)
+    : [];
+  const items = letters.length > 0 ? letters : ["G", "B", "G", "M", "G"];
+  return (
+    <div className="flex items-center gap-1.5" title={items.join(" - ")}>
+      {items.map((ch, idx) => {
+        const isWin = ch === "W" || ch === "G";
+        const isDraw = ch === "D" || ch === "B";
+        const label = ch === "W" ? "G" : ch === "D" ? "B" : ch === "L" ? "M" : ch;
+        const heightClass = isWin ? "h-6 bg-emerald-500/90 text-white" : isDraw ? "h-4 bg-amber-400/90 text-black" : "h-3 bg-rose-500/90 text-white";
+        return (
+          <div key={idx} className="flex flex-col items-center gap-1">
+            <div className={"w-6 rounded-sm flex items-center justify-center text-[10px] font-black " + heightClass}>
+              {label}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function LeagueLogoBadge({ id, name }: { id?: string | number; name?: string }) {
   const key = String(id || "");
   const src = LEAGUE_LOGOS[key] || "";
@@ -1324,7 +1350,7 @@ export default function Home() {
                     <h2 className="text-base font-black uppercase tracking-wide text-white">
                       {activeNav === "Canlı Skor"
                         ? "Canlı Skor Merkezi"
-                        : "Tam Fikstür Listesi (?leri Tarihli)"}
+                        : "Tam Fikstür Listesi (İleri Tarihli)"}
                     </h2>
                     <p className="text-xs text-slate-400">
                       {currentLeagueObj?.name || "Lig"} ?{" "}
@@ -1363,7 +1389,7 @@ export default function Home() {
                         : "border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
                     }`}
                   >
-                    {"T?m Fikstür"}
+                    {"Tüm Fikstür"}
                   </button>
                 </div>
               </div>
