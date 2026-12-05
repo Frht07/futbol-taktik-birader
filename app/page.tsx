@@ -400,7 +400,7 @@ export default function Home() {
         const mapped = d.posts.map((p: any) => ({
           id: String(p.id),
           author: p.author_name || "Anonim",
-          role: p.author_role || "?ye",
+          role: p.author_role ?? "?ye",
           category: p.category || "Genel",
           title: p.title || "",
           content: p.content || "",
@@ -630,7 +630,7 @@ export default function Home() {
     setMatchDetail(null);
     setMatchDetailLoading(true);
     try {
-      const res = await fetch(`/api/match?eventId=${matchObj.fixturei.id}&league=${selectedLeague}`);
+      const res = await fetch(`/api/match?eventId=${matchObj.fixture.id}&league=${selectedLeague}`);
       const data = await res.json();
       setMatchDetail(data);
     } catch {
@@ -801,7 +801,7 @@ export default function Home() {
           id: targetPost.id,
           user_id: currentUser?.id || null,
           author_name: targetPost.author || "Anonim",
-          author_role: targetPost.role || "?ye",
+          author_role: targetPost.role ?? "?ye",
           category: targetPost.category || targetPost.tab || "Genel",
           title: targetPost.title || "",
           content: targetPost.content || targetPost.summary || "",
@@ -1259,7 +1259,7 @@ export default function Home() {
                             entity: "post",
                             user_id: currentUser?.id || null,
                             author_name: currentUser?.fullName || currentUser?.username || "Taraftar",
-                            author_role: currentUser?.role || "?ye",
+                            author_role: currentUser?.role ?? "?ye",
                             category: "forum-" + forumRoom,
                             title: text.slice(0, 60),
                             content: text,
@@ -1293,7 +1293,7 @@ export default function Home() {
                           entity: "post",
                           user_id: currentUser?.id || null,
                           author_name: currentUser?.fullName || currentUser?.username || "Taraftar",
-                          author_role: currentUser?.role || "?ye",
+                          author_role: currentUser?.role ?? "?ye",
                           category: "forum-" + forumRoom,
                           title: text.slice(0, 60),
                           content: text,
@@ -1371,22 +1371,22 @@ export default function Home() {
               <div className="space-y-2.5">
                 {(Array.isArray(matches) ? matches : [])
                   .filter((m: any) => {
-                    const homeName = String(m?.teams?.homei.name || m?.homeTeam || "").toLowerCase();
+                    const homeName = String(m?.teams?.home.name || m?.homeTeam || "").toLowerCase();
                     const awayName = String(m?.teams?.away?.name || m?.awayTeam || "").toLowerCase();
                     const q = matchTeamFilter.trim().toLowerCase();
                     if (q && !homeName.includes(q) && !awayName.includes(q)) return false;
                     return true;
                   })
                   .map((m: any, idx: number) => {
-                    const homeName = m?.teams?.homei.name || m?.homeTeam || "Ev Sahibi";
+                    const homeName = m?.teams?.home.name || m?.homeTeam || "Ev Sahibi";
                     const awayName = m?.teams?.away?.name || m?.awayTeam || "Deplasman";
-                    const homeLogo = m?.teams?.homei.logo || m?.homeLogo || "";
+                    const homeLogo = m?.teams?.home.logo || m?.homeLogo || "";
                     const awayLogo = m?.teams?.away?.logo || m?.awayLogo || "";
                     const scoreText =
                       m?.goals?.home !== null && m?.goals?.home !== undefined
                         ? `${m.goals.home} - ${m.goals.away ?? 0}`
                         : m?.score || "vs";
-                    const dateRaw = m?.fixturei.date || m?.date || "";
+                    const dateRaw = m?.fixture.date || m?.date || "";
                     const dateLabel = dateRaw
                       ? new Date(dateRaw).toLocaleString("tr-TR", {
                           day: "2-digit",
@@ -1395,11 +1395,11 @@ export default function Home() {
                           minute: "2-digit",
                         })
                       : "Planland?";
-                    const statusLabel = m?.fixturei.status?.short || m?.status || "Program";
+                    const statusLabel = m?.fixture.status?.short || m?.status || "Program";
 
                     return (
                       <div
-                        key={m?.fixturei.id || m?.id || idx}
+                        key={m?.fixture.id || m?.id || idx}
                         className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-black/40 px-4 py-3.5 text-xs transition hover:border-amber-500/40 hover:bg-white/[0.04]"
                       >
                         <div className="flex min-w-0 flex-1 items-center justify-end gap-2.5 text-right">
@@ -2267,12 +2267,12 @@ export default function Home() {
             <div className="p-5">
               <div className="flex items-center justify-between text-center">
                 <div className="flex-1">
-                  <img src={selectedMatch.teams?.homei.logo} alt="" className="mx-auto h-14 w-14 object-contain" />
-                  <p className="mt-2 text-sm font-bold text-white">{selectedMatch.teams?.homei.name}</p>
+                  <img src={selectedMatch.teams?.home.logo} alt="" className="mx-auto h-14 w-14 object-contain" />
+                  <p className="mt-2 text-sm font-bold text-white">{selectedMatch.teams?.home.name}</p>
                 </div>
                 <div className="px-4">
                   <span className="rounded bg-red-600 px-2.5 py-0.5 text-xs font-bold text-white">
-                    {selectedMatch.fixturei.status?.short}
+                    {selectedMatch.fixture.status?.short}
                   </span>
                   <div className="mt-2 text-3xl font-black text-white">
                     {selectedMatch.goals?.home} - {selectedMatch.goals?.away}
@@ -2321,11 +2321,11 @@ export default function Home() {
                         <div className="flex flex-wrap items-center justify-center gap-4 rounded-xl border border-white/10 bg-black/30 p-3 text-gray-300">
                           <span className="flex items-center gap-1">
                             <MapPin className="h-3.5 w-3.5 text-orange-500" />
-                            {matchDetail?.venue || selectedMatch.fixturei.venuei.name}
+                            {matchDetail?.venue || selectedMatch.fixture.venue.name}
                           </span>
                           <span className="flex items-center gap-1">
                             <Clock className="h-3.5 w-3.5 text-orange-500" />
-                            {selectedMatch.fixturei.date} • {selectedMatch.fixturei.time}
+                            {selectedMatch.fixture.date} • {selectedMatch.fixture.time}
                           </span>
                         </div>
                         {(matchDetail?.events || []).length > 0 ? (
