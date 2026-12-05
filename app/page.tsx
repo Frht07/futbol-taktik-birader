@@ -988,7 +988,7 @@ export default function Home() {
         <div className="mx-auto mb-3 flex max-w-6xl flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-xs">
           <div className="flex items-center gap-2">
             <span className="font-bold text-orange-400">{customBrandName}</span>
-            <span className="text-zinc-400">? Herkese A??k Marka &amp; Duyuru</span>
+            <span className="text-zinc-400">? 2026-2027 Canl? Merkez &amp; Forum</span>
           </div>
           <div className="flex items-center gap-2">
             <input
