@@ -2284,7 +2284,7 @@ export default function Home() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-4">
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-orange-500/30 bg-[#161618] shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 bg-[#1E1E22] px-5 py-3.5">
-              <span className="text-xs font-bold text-orange-400">{selectedMatch.leaguei.name} • Maç Merkezi</span>
+              <span className="text-xs font-bold text-orange-400">{selectedMatch.league.name} • Maç Merkezi</span>
               <button onClick={() => setSelectedMatch(null)} className="rounded-lg p-1 text-gray-400 hover:text-white">
                 <X className="h-5 w-5" />
               </button>
