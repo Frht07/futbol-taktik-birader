@@ -218,6 +218,18 @@ export default function Home() {
   const [forumSending, setForumSending] = useState(false);
 
   const [selectedMatch, setSelectedMatch] = useState<any>(null);
+  const [customBrandName, setCustomBrandName] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      return (
+        localStorage.getItem("ftb_custom_site_name") ||
+        process.env.NEXT_PUBLIC_SITE_NAME ||
+        "Futbol Taktik Birader"
+      );
+    }
+    return process.env.NEXT_PUBLIC_SITE_NAME || "Futbol Taktik Birader";
+  });
+  const [brandInput, setBrandInput] = useState<string>(customBrandName);
+
   const [matchDetail, setMatchDetail] = useState<any>(null);
   const [matchDetailLoading, setMatchDetailLoading] = useState(false);
   const [matchModalTab, setMatchModalTab] = useState<"ozet" | "istatistik" | "kadro">("ozet");
@@ -347,7 +359,7 @@ export default function Home() {
         await fetch("/api/auth", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+          body: JSON.stringify({ ...getOrCreateDeviceInfo(),
             action: "seed_users",
             users: INITIAL_TEAM_USERS.map((u) => ({
               username: u.username,
@@ -560,6 +572,19 @@ export default function Home() {
     try {
       localStorage.setItem("ftb_session_user", JSON.stringify(u));
     } catch {}
+  };
+
+  
+  const getOrCreateDeviceInfo = () => {
+    if (typeof window === "undefined") return { deviceId: "server-dev", deviceLabel: "Web" };
+    let devId = localStorage.getItem("ftb_device_id") || "";
+    if (!devId) {
+      devId = "dev-" + Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36);
+      localStorage.setItem("ftb_device_id", devId);
+    }
+    const ua = navigator.userAgent || "Cihaz";
+    const label = ua.includes("Mobile") ? "Mobil Taray?c?" : "Masa?st? Taray?c?";
+    return { deviceId: devId, deviceLabel: label };
   };
 
   const handleLogout = () => {
