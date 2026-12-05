@@ -587,6 +587,38 @@ export default function Home() {
     return { deviceId: devId, deviceLabel: label };
   };
 
+  
+  const [shareCopied, setShareCopied] = useState(false);
+
+  const handleShareSite = async () => {
+    try {
+      const shareUrl = window.location.origin;
+      if (navigator.share) {
+        await navigator.share({
+          title: customBrandName,
+          text: customBrandName + " - Canl? skorlar, puan durumu ve taktik forumu yay?nda!",
+          url: shareUrl
+        });
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+        setShareCopied(true);
+        setTimeout(() => setShareCopied(false), 2500);
+      }
+    } catch {}
+  };
+
+  useEffect(() => {
+    fetch("/api/live-ticker", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.site_name) {
+          setCustomBrandName(d.site_name);
+          setBrandInput(d.site_name);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const handleLogout = () => {
     setCurrentUser(null);
     setComposerOpen(false);
