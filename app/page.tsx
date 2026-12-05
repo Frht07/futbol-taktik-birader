@@ -271,7 +271,7 @@ export default function Home() {
           time: "Veritaban?",
           badge: "Taktik Tahtas?",
           title: t.name || "Kaydedilen Taktik",
-          summary: t.notes || (t.formation ? "Dizilii: " + t.formation : "Sahada haz?rlanan taktik plan?."),
+          summary: t.notes || (t.formation ? "Dizili?: " + t.formation : "Sahada haz?rlanan taktik plan?."),
           image: "",
           tacticBoard: t.board_state && typeof t.board_state === "object" ? t.board_state : undefined,
           likes: 1,
