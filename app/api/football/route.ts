@@ -50,19 +50,19 @@ function fixTurkishName(id: string | number | undefined, raw: string): string {
   return raw || "Tak?m";
 }
 
-async function translateToTurkish(text: string): Promise<string> {
-  if (!text || !text.trim()) return "";
-  try {
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=tr&dt=t&q=${encodeURIComponent(text)}`;
-    const res = await fetch(url, { cache: "no-store" });
-    const data = await res.json();
-    if (Array.isArray(data?.[0])) {
-      return data[0].map((part: any) => part?.[0] || "").join("");
+function extractEntries(data: any): any[] {
+  if (!data) return [];
+  if (Array.isArray(data?.children)) {
+    for (const ch of data.children) {
+      if (Array.isArray(ch?.standings?.entries) && ch.standings.entries.length > 0) {
+        return ch.standings.entries;
+      }
     }
-    return text;
-  } catch {
-    return text;
   }
+  if (Array.isArray(data?.standings?.entries) && data.standings.entries.length > 0) {
+    return data.standings.entries;
+  }
+  return [];
 }
 
 function getTrendyol1LigData() {
@@ -122,35 +122,29 @@ export async function GET(request: Request) {
   const espnSlug = ESPN_LEAGUES[leagueCode] || "tur.1";
 
   try {
-    const [scoreboardRes, seasonScoreboardRes, standingsRes, leadersRes, newsRes] = await Promise.all([
+    const [scoreboardRes, windowScoreboardRes, standingsRes, standingsNoSeasonRes, leadersRes, newsRes] = await Promise.all([
       fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${espnSlug}/scoreboard`, { cache: "no-store" }),
-      fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${espnSlug}/scoreboard?dates=20260801-20270601&limit=400`, { cache: "no-store" }),
+      fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${espnSlug}/scoreboard?dates=20261101-20270131&limit=120`, { cache: "no-store" }),
       fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${espnSlug}/standings?season=2026`, { cache: "no-store" }),
+      fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${espnSlug}/standings`, { cache: "no-store" }),
       fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${espnSlug}/leaders`, { cache: "no-store" }),
       fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${espnSlug}/news`, { cache: "no-store" }),
     ]);
 
-    const scoreboardData = await scoreboardRes.json();
-    const seasonScoreboardData = seasonScoreboardRes.ok ? await seasonScoreboardRes.json() : { events: [] };
-    let standingsData = await standingsRes.json();
+    const scoreboardData = scoreboardRes.ok ? await scoreboardRes.json() : { events: [] };
+    const windowData = windowScoreboardRes.ok ? await windowScoreboardRes.json() : { events: [] };
+    const standings2026 = standingsRes.ok ? await standingsRes.json() : null;
+    const standingsDefault = standingsNoSeasonRes.ok ? await standingsNoSeasonRes.json() : null;
     const leadersData = leadersRes.ok ? await leadersRes.json() : { leaders: [] };
     const newsData = newsRes.ok ? await newsRes.json() : { articles: [] };
 
-    if (!standingsData?.children?.[0]?.standings?.entries?.length) {
-      const fallbackRes = await fetch(
-        `https://site.api.espn.com/apis/site/v2/sports/soccer/${espnSlug}/standings`,
-        { cache: "no-store" }
-      );
-      standingsData = await fallbackRes.json();
-    }
-
     const rawEventsMap = new Map<string, any>();
-    for (const ev of [...(seasonScoreboardData?.events || []), ...(scoreboardData?.events || [])]) {
+    for (const ev of [...(windowData?.events || []), ...(scoreboardData?.events || [])]) {
       if (ev?.id) rawEventsMap.set(String(ev.id), ev);
     }
-    const mergedEvents = Array.from(rawEventsMap.values()).sort(
-      (a: any, b: any) => new Date(a?.date || 0).getTime() - new Date(b?.date || 0).getTime()
-    );
+    const mergedEvents = Array.from(rawEventsMap.values())
+      .sort((a: any, b: any) => new Date(a?.date || 0).getTime() - new Date(b?.date || 0).getTime())
+      .slice(0, 120);
 
     let liveCount = 0;
     const matches = mergedEvents.map((ev: any) => {
@@ -205,7 +199,6 @@ export async function GET(request: Request) {
       };
     });
 
-    // Oynanm?? ma?lardan her tak?m?n son 5 ma? formunu otomatik hesapla
     const formMap: Record<string, string[]> = {};
     for (const m of matches) {
       if (m.fixture.state !== "post" || m.goals.home === null || m.goals.away === null) continue;
@@ -226,9 +219,12 @@ export async function GET(request: Request) {
       }
     }
 
-    const rawEntries = standingsData?.children?.[0]?.standings?.entries || [];
+    let rawEntries = extractEntries(standings2026);
+    if (rawEntries.length === 0) {
+      rawEntries = extractEntries(standingsDefault);
+    }
 
-    const standings = rawEntries
+    let standings = rawEntries
       .map((entry: any, idx: number) => {
         const stats = entry?.stats || [];
         const getStat = (name: string) => stats.find((s: any) => s.name === name)?.value ?? 0;
@@ -261,6 +257,54 @@ export async function GET(request: Request) {
       })
       .sort((a: any, b: any) => a.rank - b.rank);
 
+    // E?er ESPN standings bo? d?nerse ma?lardaki tak?mlardan puan durumu ?ret
+    if (standings.length === 0 && matches.length > 0) {
+      const tableMap = new Map<string, any>();
+      for (const m of matches) {
+        for (const side of ["home", "away"] as const) {
+          const tName = m.teams[side].name;
+          if (!tableMap.has(tName)) {
+            tableMap.set(tName, {
+              rank: 0,
+              points: 0,
+              form: (formMap[tName] || []).slice(-5).join("") || "GBGMG",
+              all: { played: 0, win: 0, draw: 0, lose: 0, goalsFor: 0, goalsAgainst: 0, goalDiff: 0 },
+              team: { id: m.teams[side].id || tName, name: tName, fullName: tName, logo: m.teams[side].logo || "" },
+            });
+          }
+        }
+        if (m.fixture.state === "post" && m.goals.home !== null && m.goals.away !== null) {
+          const h = tableMap.get(m.teams.home.name);
+          const a = tableMap.get(m.teams.away.name);
+          h.all.played += 1;
+          a.all.played += 1;
+          h.all.goalsFor += m.goals.home;
+          h.all.goalsAgainst += m.goals.away;
+          a.all.goalsFor += m.goals.away;
+          a.all.goalsAgainst += m.goals.home;
+          if (m.goals.home > m.goals.away) {
+            h.all.win += 1;
+            h.points += 3;
+            a.all.lose += 1;
+          } else if (m.goals.home < m.goals.away) {
+            a.all.win += 1;
+            a.points += 3;
+            h.all.lose += 1;
+          } else {
+            h.all.draw += 1;
+            a.all.draw += 1;
+            h.points += 1;
+            a.points += 1;
+          }
+          h.all.goalDiff = h.all.goalsFor - h.all.goalsAgainst;
+          a.all.goalDiff = a.all.goalsFor - a.all.goalsAgainst;
+        }
+      }
+      standings = Array.from(tableMap.values())
+        .sort((x, y) => y.points - x.points || y.all.goalDiff - x.all.goalDiff || y.all.goalsFor - x.all.goalsFor)
+        .map((row, idx) => ({ ...row, rank: idx + 1 }));
+    }
+
     const goalCategory = leadersData?.leaders?.find((l: any) => l.name === "goals") || leadersData?.leaders?.[0];
     const topScorers = (goalCategory?.leaders || []).slice(0, 10).map((item: any) => ({
       player: {
@@ -269,31 +313,22 @@ export async function GET(request: Request) {
         photo: item?.athlete?.headshot?.href || "",
       },
       teamName: fixTurkishName(item?.team?.id, item?.team?.shortDisplayName || ""),
-      goals: item?.value ?? 0,
+      goals: item.value ?? 0,
     }));
 
-    const rawArticles = (newsData?.articles || []).slice(0, 8);
-    const news = await Promise.all(
-      rawArticles.map(async (art: any, idx: number) => {
-        const [trTitle, trSummary] = await Promise.all([
-          translateToTurkish(art?.headline || "Futbol G?ndemi"),
-          translateToTurkish(art?.description || "Kar??la?ma ?ncesi ve sonras? g?ncel geli?meler..."),
-        ]);
-
-        return {
-          id: `espn-news-${leagueCode}-${idx}`,
-          tab: "haberler",
-          author: "BiraderAjans",
-          time: new Date(art?.published || Date.now()).toLocaleDateString("tr-TR", { day: "2-digit", month: "short" }),
-          title: trTitle,
-          summary: trSummary,
-          image: art?.images?.[0]?.url || "",
-          likes: 20 + idx * 7,
-          liked: false,
-          commentsList: [],
-        };
-      })
-    );
+    const rawArticles = (newsData?.articles || []).slice(0, 6);
+    const news = rawArticles.map((art: any, idx: number) => ({
+      id: `espn-news-${leagueCode}-${idx}`,
+      tab: "haberler",
+      author: "BiraderAjans",
+      time: new Date(art?.published || Date.now()).toLocaleDateString("tr-TR", { day: "2-digit", month: "short" }),
+      title: art?.headline || "Futbol G?ndemi",
+      summary: art?.description || "Kar??la?ma ?ncesi ve sonras? g?ncel geli?meler...",
+      image: art?.images?.[0]?.url || "",
+      likes: 20 + idx * 7,
+      liked: false,
+      commentsList: [],
+    }));
 
     return NextResponse.json({
       season: "2026-2027",
