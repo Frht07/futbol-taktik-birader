@@ -267,11 +267,11 @@ export default function Home() {
           id: "db-tactic-" + String(t.id),
           tab: "analizler",
           author: t.author_name || "Anonim",
-          role: "?ye",
-          time: "Veritaban?",
-          badge: "Taktik Tahtas?",
+          role: "Üye",
+          time: "Veritabanı",
+          badge: "Taktik Tahtası",
           title: t.name || "Kaydedilen Taktik",
-          summary: t.notes || (t.formation ? "Dizili?: " + t.formation : "Sahada haz?rlanan taktik plan?."),
+          summary: t.notes || (t.formation ? "Dizili?: " + t.formation : "Sahada hazırlanan taktik planı."),
           image: "",
           tacticBoard: t.board_state && typeof t.board_state === "object" ? t.board_state : undefined,
           likes: 1,
@@ -312,9 +312,9 @@ export default function Home() {
   useEffect(() => {
     let active = true;
     const mapRole = (r: string) =>
-      r === "admin" ? "Kurucu" : r === "moderator" ? "Moderat?r" : r === "editor" ? "Edit?r" : "?ye";
+      r === "admin" ? "Kurucu" : r === "moderator" ? "Moderatör" : r === "editor" ? "Editör" : "Üye";
     const toDbRole = (r: string) =>
-      r === "Kurucu" ? "admin" : r === "Moderat?r" ? "moderator" : r === "Edit?r" ? "editor" : "user";
+      r === "Kurucu" ? "admin" : r === "Moderatör" ? "moderator" : r === "Editör" ? "editor" : "user";
 
     const syncUsersAndSession = async () => {
       try {
@@ -400,7 +400,7 @@ export default function Home() {
         const mapped = d.posts.map((p: any) => ({
           id: String(p.id),
           author: p.author_name || "Anonim",
-          role: p.author_role ?? "?ye",
+          role: p.author_role ?? "Üye",
           category: p.category || "Genel",
           title: p.title || "",
           content: p.content || "",
@@ -656,7 +656,7 @@ export default function Home() {
           id: latest.id,
           user_id: currentUser?.id || null,
           author_name: latest.author || currentUser?.username || "Anonim",
-          author_role: latest.role || currentUser?.role || "?ye",
+          author_role: latest.role || currentUser?.role || "Üye",
           category: latest.category || "Genel",
           title: latest.title || "",
           content: latest.content || "",
@@ -801,7 +801,7 @@ export default function Home() {
           id: targetPost.id,
           user_id: currentUser?.id || null,
           author_name: targetPost.author || "Anonim",
-          author_role: targetPost.role ?? "?ye",
+          author_role: targetPost.role ?? "Üye",
           category: targetPost.category || targetPost.tab || "Genel",
           title: targetPost.title || "",
           content: targetPost.content || targetPost.summary || "",
@@ -936,7 +936,7 @@ export default function Home() {
                   />
                 </div>
                 <div className="leading-tight">
-                  <div className="text-sm font-black tracking-wide text-white">FUTBOL TAKT?K B?RADER</div>
+                  <div className="text-sm font-black tracking-wide text-white">FUTBOL TAKTİK BİRADER</div>
                   <div className="text-[11px] font-medium text-orange-400/90">Taktik &amp; Analiz Platformu</div>
                 </div>
               </button>
@@ -1120,24 +1120,24 @@ export default function Home() {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#10141D]/90 px-4 py-2.5 text-xs text-white">
             <div className="flex items-center gap-2 font-bold">
               <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="uppercase tracking-wider text-orange-400">Canl? Skor &amp; Fikst?r</span>
+              <span className="uppercase tracking-wider text-orange-400">Canlı Skor &amp; Fikstür</span>
               <LeagueLogoBadge id={selectedLeague} name={currentLeagueObj?.name} />
               <span className="text-gray-200">{currentLeagueObj?.name || "Lig"}</span>
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setActiveNav("Canl? Skor")}
+                onClick={() => setActiveNav("Canlı Skor")}
                 className="rounded-lg bg-white/10 px-2.5 py-1 font-semibold text-white hover:bg-[#EA5B0C]"
               >
-                G?n?n Canl? Ma?lar?
+                Günün Canlı Maçları
               </button>
               <button
                 type="button"
-                onClick={() => setActiveNav("Fikst?r")}
+                onClick={() => setActiveNav("Fikstür")}
                 className="rounded-lg bg-white/10 px-2.5 py-1 font-semibold text-white hover:bg-[#EA5B0C]"
               >
-                ?leri D?nem Fikst?r
+                ?leri D?nem Fikstür
               </button>
             </div>
           </div>
@@ -1152,18 +1152,18 @@ export default function Home() {
                   </span>
                   <div>
                     <h2 className="text-base font-black tracking-wide text-white">
-                      {"Canl? Taraftar Sohbeti"}
+                      {"Canlı Taraftar Sohbeti"}
                     </h2>
                     <p className="text-xs text-slate-400">
-                      {"Anl?k sohbet ak??? ? Ma? ?n?, Ma? Sonu ve Genel Sohbet"}
+                      {"Anlık sohbet akışı ? Maç Önü, Maç Sonu ve Genel Sohbet"}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1 rounded-2xl border border-white/10 bg-black/50 p-1 text-xs font-bold">
                   {[
-                    { id: "on", label: "Ma? ?n?" },
-                    { id: "son", label: "Ma? Sonu" },
+                    { id: "on", label: "Maç Önü" },
+                    { id: "son", label: "Maç Sonu" },
                     { id: "genel", label: "Genel Sohbet" },
                   ].map((room) => (
                     <button
@@ -1189,7 +1189,7 @@ export default function Home() {
                       const cat = String(item?.category || "").toLowerCase().trim();
                       const target = "forum-" + forumRoom;
                       if (cat === target) return true;
-                      if (forumRoom === "on" && (cat.includes("?n") || cat.includes("on"))) return true;
+                      if (forumRoom === "on" && (cat.includes("ön") || cat.includes("on"))) return true;
                       if (forumRoom === "son" && cat.includes("son")) return true;
                       if (forumRoom === "genel" && (cat.includes("genel") || cat === "sohbet" || cat === "")) return true;
                       return false;
@@ -1200,7 +1200,7 @@ export default function Home() {
                   if (roomPosts.length === 0) {
                     return (
                       <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] py-10 text-center text-xs text-slate-400">
-                        {"Bu odada hen?z mesaj yok. ?lk mesaj? yazarak canl? sohbeti ba?lat!"}
+                        {"Bu odada henüz mesaj yok. İlk mesajı yazarak canlı sohbeti başlat!"}
                       </div>
                     );
                   }
@@ -1220,7 +1220,7 @@ export default function Home() {
                               {post?.author_name || "Anonim"}
                             </span>
                             <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
-                              {post?.author_role || "?ye"}
+                              {post?.author_role || "Üye"}
                             </span>
                           </div>
                           <span className="text-[10px] text-slate-500">
@@ -1259,7 +1259,7 @@ export default function Home() {
                             entity: "post",
                             user_id: currentUser?.id || null,
                             author_name: currentUser?.fullName || currentUser?.username || "Taraftar",
-                            author_role: currentUser?.role ?? "?ye",
+                            author_role: currentUser?.role ?? "Üye",
                             category: "forum-" + forumRoom,
                             title: text.slice(0, 60),
                             content: text,
@@ -1275,7 +1275,7 @@ export default function Home() {
                       }
                     }
                   }}
-                  placeholder={"Canl? sohbete mesaj yaz (Enter ile g?nder)..."}
+                  placeholder={"Canlı sohbete mesaj yaz (Enter ile gönder)..."}
                   className="flex-1 rounded-xl border border-white/10 bg-[#0D1119] px-3.5 py-2.5 text-xs text-white placeholder-slate-500 transition focus:border-[#EA5B0C] focus:outline-none"
                 />
                 <button
@@ -1293,7 +1293,7 @@ export default function Home() {
                           entity: "post",
                           user_id: currentUser?.id || null,
                           author_name: currentUser?.fullName || currentUser?.username || "Taraftar",
-                          author_role: currentUser?.role ?? "?ye",
+                          author_role: currentUser?.role ?? "Üye",
                           category: "forum-" + forumRoom,
                           title: text.slice(0, 60),
                           content: text,
@@ -1310,27 +1310,27 @@ export default function Home() {
                   }}
                   className="rounded-xl bg-gradient-to-r from-[#EA5B0C] to-[#FF7A1A] px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-orange-600/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
                 >
-                  {forumSending ? "..." : "G?nder"}
+                  {forumSending ? "..." : "Gönder"}
                 </button>
               </div>
             </section>
           )}
-          {(activeNav === "Canl? Skor" || activeNav === "Fikst?r") && (
+          {(activeNav === "Canlı Skor" || activeNav === "Fikstür") && (
             <section className="space-y-4 rounded-3xl border border-amber-500/25 bg-gradient-to-b from-[#141925] via-[#0F131D] to-[#0B0E15] p-5 text-white shadow-[0_20px_60px_rgba(0,0,0,0.55)]">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
                 <div className="flex items-center gap-3">
                   <LeagueLogoBadge id={selectedLeague} name={currentLeagueObj?.name} />
                   <div>
                     <h2 className="text-base font-black uppercase tracking-wide text-white">
-                      {activeNav === "Canl? Skor"
-                        ? "Canl? Skor Merkezi"
-                        : "Tam Fikst?r Listesi (?leri Tarihli)"}
+                      {activeNav === "Canlı Skor"
+                        ? "Canlı Skor Merkezi"
+                        : "Tam Fikstür Listesi (?leri Tarihli)"}
                     </h2>
                     <p className="text-xs text-slate-400">
                       {currentLeagueObj?.name || "Lig"} ?{" "}
-                      {activeNav === "Canl? Skor"
-                        ? "G?n?n ma?lar? ve anl?k skor durumu"
-                        : "Tarihi ileri olsa bile t?m fikst?r ma?lar?"}
+                      {activeNav === "Canlı Skor"
+                        ? "Günün maçları ve anlık skor durumu"
+                        : "Tarihi ileri olsa bile tüm fikstür maçları"}
                     </p>
                   </div>
                 </div>
@@ -1340,30 +1340,30 @@ export default function Home() {
                     type="text"
                     value={matchTeamFilter}
                     onChange={(e) => setMatchTeamFilter(e.target.value)}
-                    placeholder={"Tak?m ara..."}
+                    placeholder={"Takım ara..."}
                     className="rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-xs text-white placeholder-slate-500 transition focus:border-[#EA5B0C] focus:outline-none"
                   />
                   <button
                     type="button"
-                    onClick={() => setActiveNav("Canl? Skor")}
+                    onClick={() => setActiveNav("Canlı Skor")}
                     className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-                      activeNav === "Canl? Skor"
+                      activeNav === "Canlı Skor"
                         ? "bg-gradient-to-r from-[#EA5B0C] to-[#FF7A1A] text-white shadow-lg shadow-orange-600/25"
                         : "border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
                     }`}
                   >
-                    {"Canl? Skor"}
+                    {"Canlı Skor"}
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActiveNav("Fikst?r")}
+                    onClick={() => setActiveNav("Fikstür")}
                     className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-                      activeNav === "Fikst?r"
+                      activeNav === "Fikstür"
                         ? "bg-gradient-to-r from-[#EA5B0C] to-[#FF7A1A] text-white shadow-lg shadow-orange-600/25"
                         : "border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
                     }`}
                   >
-                    {"T?m Fikst?r"}
+                    {"T?m Fikstür"}
                   </button>
                 </div>
               </div>
@@ -1394,7 +1394,7 @@ export default function Home() {
                           hour: "2-digit",
                           minute: "2-digit",
                         })
-                      : "Planland?";
+                      : "Planlandı";
                     const statusLabel = m?.fixture.status?.short || m?.status || "Program";
 
                     return (
