@@ -68,46 +68,6 @@ function FormStripChart({ form }: { form?: string }) {
   return (
     <div className="flex items-center gap-1.5" title={items.join(" - ")}>
 
-        <div className="mx-auto mb-3 flex max-w-6xl flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-xs">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-orange-400">{customBrandName}</span>
-            <span className="text-zinc-400">? Herkese A??k Marka &amp; Duyuru</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              value={brandInput}
-              onChange={(e) => setBrandInput(e.target.value)}
-              placeholder="Yeni site ad?n? yaz..."
-              className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-xs text-white outline-none focus:border-orange-500"
-            />
-            <button
-              type="button"
-              onClick={async () => {
-                const nextName = (brandInput || "").trim() || "Futbol Taktik Birader";
-                setCustomBrandName(nextName);
-                try {
-                  await fetch("/api/live-ticker", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ site_name: nextName })
-                  });
-                } catch {}
-              }}
-              className="rounded-lg bg-orange-500 px-3 py-1 font-semibold text-black hover:bg-orange-400"
-            >
-              Ad? Kaydet
-            </button>
-            <button
-              type="button"
-              onClick={() => handleShareSite()}
-              className="rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1 font-semibold text-white hover:bg-zinc-700"
-            >
-              {shareCopied ? "Link Kopyaland? ?" : "Siteyi Payla?"}
-            </button>
-          </div>
-        </div>
-
       {items.map((ch, idx) => {
         const isWin = ch === "W" || ch === "G";
         const isDraw = ch === "D" || ch === "B";
@@ -1024,6 +984,46 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-[#0B0B0C] pb-24 text-white md:pb-8">
+
+        <div className="mx-auto mb-3 flex max-w-6xl flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-xs">
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-orange-400">{customBrandName}</span>
+            <span className="text-zinc-400">? Herkese A??k Marka &amp; Duyuru</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              value={brandInput}
+              onChange={(e) => setBrandInput(e.target.value)}
+              placeholder="Yeni site ad?n? yaz..."
+              className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-xs text-white outline-none focus:border-orange-500"
+            />
+            <button
+              type="button"
+              onClick={async () => {
+                const nextName = (brandInput || "").trim() || "Futbol Taktik Birader";
+                setCustomBrandName(nextName);
+                try {
+                  await fetch("/api/live-ticker", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ site_name: nextName })
+                  });
+                } catch {}
+              }}
+              className="rounded-lg bg-orange-500 px-3 py-1 font-semibold text-black hover:bg-orange-400"
+            >
+              Ad? Kaydet
+            </button>
+            <button
+              type="button"
+              onClick={() => handleShareSite()}
+              className="rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1 font-semibold text-white hover:bg-zinc-700"
+            >
+              {shareCopied ? "Link Kopyaland? ?" : "Siteyi Payla?"}
+            </button>
+          </div>
+        </div>
       <header className="sticky top-0 z-40 shadow-2xl">
         <div className="border-b border-white/10 bg-[#09090B] px-4 py-1 text-[11px] text-gray-400">
           <div className="mx-auto flex max-w-[1440px] items-center justify-between">
