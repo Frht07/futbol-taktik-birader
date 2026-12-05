@@ -51,41 +51,6 @@ function normalizeFormTr(rawForm: any): string {
     .join("");
 }
 
-async function fetchLeaguePayload(leagueId: string, season: string, headers: HeadersInit) {
-  const [standingsRes, fixturesRes] = await Promise.all([
-    fetch(`${API_BASE}/standings?league=${encodeURIComponent(leagueId)}&season=${encodeURIComponent(season)}`, {
-      headers,
-      cache: "no-store"
-    }),
-    fetch(`${API_BASE}/fixtures?league=${encodeURIComponent(leagueId)}&season=${encodeURIComponent(season)}`, {
-      headers,
-      cache: "no-store"
-    })
-  ]);
-
-  const standingsJson = await standingsRes.json();
-  const fixturesJson = await fixturesRes.json();
-
-  const apiError =
-    (standingsJson?.errors && Object.keys(standingsJson.errors).length > 0 && JSON.stringify(standingsJson.errors)) ||
-    (fixturesJson?.errors && Object.keys(fixturesJson.errors).length > 0 && JSON.stringify(fixturesJson.errors)) ||
-    "";
-
-  const rawTable =
-    standingsJson?.response?.[0]?.league?.standings?.[0] ||
-    standingsJson?.response?.[0]?.league?.standings?.flat() ||
-    [];
-
-  const rawFixtures = Array.isArray(fixturesJson?.response) ? fixturesJson.response : [];
-
-  return {
-    apiError,
-    rawTable: Array.isArray(rawTable) ? rawTable : [],
-    rawFixtures,
-    leagueName: standingsJson?.response?.[0]?.league?.name || rawFixtures?.[0]?.league?.name || "Lig"
-  };
-}
-
 export async function GET(request: Request) {
   const apiKey = process.env.FOOTBALL_API_KEY;
   if (!apiKey) {
@@ -97,7 +62,11 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const leagueId = searchParams.get("league") || "203";
-  const requestedSeason = searchParams.get("season") || "2026";
+  // API-Football Free plan en g?ncel 2024 sezonunu (2024-2025) destekler
+  const requestedSeason = searchParams.get("season");
+  const activeSeason = ["2022", "2023", "2024"].includes(String(requestedSeason))
+    ? String(requestedSeason)
+    : "2024";
 
   const headers: HeadersInit = {
     "x-apisports-key": apiKey,
@@ -105,25 +74,38 @@ export async function GET(request: Request) {
   };
 
   try {
-    let activeSeason = requestedSeason;
-    let payload = await fetchLeaguePayload(leagueId, activeSeason, headers);
+    const [standingsRes, fixturesRes] = await Promise.all([
+      fetch(`${API_BASE}/standings?league=${encodeURIComponent(leagueId)}&season=${encodeURIComponent(activeSeason)}`, {
+        headers,
+        next: { revalidate: 300 }
+      }),
+      fetch(`${API_BASE}/fixtures?league=${encodeURIComponent(leagueId)}&season=${encodeURIComponent(activeSeason)}`, {
+        headers,
+        next: { revalidate: 300 }
+      })
+    ]);
 
-    if (payload.apiError) {
+    const standingsJson = await standingsRes.json();
+    const fixturesJson = await fixturesRes.json();
+
+    const apiError =
+      (standingsJson?.errors && Object.keys(standingsJson.errors).length > 0 && JSON.stringify(standingsJson.errors)) ||
+      (fixturesJson?.errors && Object.keys(fixturesJson.errors).length > 0 && JSON.stringify(fixturesJson.errors)) ||
+      "";
+
+    if (apiError) {
       return NextResponse.json(
-        { error: `API-Football hatas?: ${payload.apiError}`, standings: [], matches: [], liveCount: 0 },
+        { error: `API-Football hatas?: ${apiError}`, standings: [], matches: [], liveCount: 0 },
         { status: 502 }
       );
     }
 
-    if (payload.rawTable.length === 0 && payload.rawFixtures.length === 0 && requestedSeason === "2026") {
-      const fallbackPayload = await fetchLeaguePayload(leagueId, "2025", headers);
-      if (!fallbackPayload.apiError && (fallbackPayload.rawTable.length > 0 || fallbackPayload.rawFixtures.length > 0)) {
-        activeSeason = "2025";
-        payload = fallbackPayload;
-      }
-    }
+    const rawTable =
+      standingsJson?.response?.[0]?.league?.standings?.[0] ||
+      standingsJson?.response?.[0]?.league?.standings?.flat() ||
+      [];
 
-    const standings = payload.rawTable.map((row: any, idx: number) => {
+    const standings = (Array.isArray(rawTable) ? rawTable : []).map((row: any, idx: number) => {
       const tId = row?.team?.id;
       const tName = fixTurkishTeam(tId, row?.team?.name || "Tak?m");
       const allObj = row?.all || {};
@@ -152,7 +134,9 @@ export async function GET(request: Request) {
     });
 
     let liveCount = 0;
-    const matches = payload.rawFixtures
+    const rawFixtures = Array.isArray(fixturesJson?.response) ? fixturesJson.response : [];
+
+    const matches = rawFixtures
       .slice()
       .sort((a: any, b: any) => new Date(a?.fixture?.date || 0).getTime() - new Date(b?.fixture?.date || 0).getTime())
       .map((item: any) => {
@@ -188,7 +172,7 @@ export async function GET(request: Request) {
             referee: fix?.referee || "Resmi M?sabaka"
           },
           league: {
-            name: item?.league?.name || payload.leagueName,
+            name: item?.league?.name || standingsJson?.response?.[0]?.league?.name || "Lig",
             round: item?.league?.round || `${activeSeason} Sezonu`
           },
           teams: {
